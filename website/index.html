@@ -10,7 +10,6 @@
 :root{color-scheme:light dark;--bg:light-dark(#eeeeee,#1b1b1b);--card:light-dark(#fff,#272727);--ink:light-dark(#1e1e1e,#f1f1f1);--soft:light-dark(#565656,#b9b9b9);--line:light-dark(#1e1e1e,#8a8a8a);--hair:light-dark(#d2d2d2,#444);--link:light-dark(#1a56c4,#8ab4f8);--blue:#4c8bf5;--red:#f0604f;--green:#3fb562;--yellow:#fbbc04;--c:var(--blue)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{font-size:100%}html.big{font-size:125%}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 Poppins,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
 p,ul,ol{margin:0 0 1rem}li{margin-bottom:.35rem}a{color:var(--link)}img{max-width:100%}
@@ -42,7 +41,6 @@ button:hover,.btn:hover{background:var(--yellow);color:#1e1e1e}
   <a class="name" href="#awal">Study Jam Backend<small>GDG on Campus UIN Alauddin Makassar</small></a>
   <nav class="tabs" id="tabs" aria-label="Pertemuan"></nav>
   <div class="tools">
-    <button id="big" aria-pressed="false">Perbesar</button>
     <button id="mentor" aria-pressed="false">Catatan pengajar</button>
   </div>
 </header>
@@ -131,6 +129,28 @@ figure{margin:0 0 1.1rem}figure img{border:2px solid var(--line);border-radius:1
   <main id="slides"></main>
 </div>
 <footer class="foot">Materi Study Jam Backend, GDG on Campus UIN Alauddin Makassar. <a href="#kamus">Kamus istilah</a></footer>
+
+<style>
+/* Animasi. Semuanya mati otomatis kalau pengguna memilih "kurangi gerakan" di perangkatnya. */
+button,.btn,.list a,.tabs a,.steps a{transition:transform .18s,background-color .18s,border-color .18s,box-shadow .18s}
+button:hover,.btn:hover{transform:translateY(-2px)}button:active,.btn:active{transform:translateY(1px)}
+.list a:hover{transform:translateY(-6px);box-shadow:0 8px 0 var(--line)}
+.prog{display:grid;gap:6px;justify-items:center;flex:0 1 220px}.prog i{width:100%;height:8px;border-radius:4px;border:1.5px solid var(--line);background:linear-gradient(var(--c),var(--c)) no-repeat 0/calc(var(--to)*100%) 100%;animation:fill .5s ease-out}
+@keyframes fill{from{background-size:calc(var(--from)*100%) 100%}}
+@keyframes slidein{from{opacity:0;transform:translateX(var(--x))}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes pop{40%{transform:scale(1.18) rotate(-4deg)}}
+.wrap{overflow-x:clip}.next{--x:36px}.back{--x:-36px}
+:is(.next,.back)>.slide{animation:slidein .35s ease-out backwards}
+:is(.next,.back)>.slide .in>*{animation:rise .4s ease-out backwards;animation-delay:.32s}
+.slide .in>:nth-child(1){animation-delay:.12s!important}.slide .in>:nth-child(2){animation-delay:.18s!important}.slide .in>:nth-child(3){animation-delay:.24s!important}
+#home:is(.next,.back) :is(h1,.hero p,.go,.flow>h2,.flow>p){animation:rise .5s ease-out backwards}
+#home:is(.next,.back) :is(.st,.list a){animation:rise .5s ease-out backwards}
+#home :is(.st,.list a):nth-child(1){animation-delay:.1s}#home :is(.st,.list a):nth-child(2){animation-delay:.2s}#home :is(.st,.list a):nth-child(3){animation-delay:.3s}#home :is(.st,.list a):nth-child(4){animation-delay:.4s}#home .st:nth-child(5){animation-delay:.5s}
+.st:is(.on,.stop) svg{animation:pop .7s ease-in-out}
+details[open]>:not(summary),.how:not([hidden]){animation:rise .25s ease-out}
+@media print{*,*::before,*::after{animation:none!important}}
+</style>
 
 <!-- Isi file kode. Ubah di sini kalau kodenya berubah; semua halaman ikut berubah. -->
 <script type="text/plain" data-file="pertemuan-1/.gitignore">
@@ -1344,9 +1364,7 @@ const store = {
   get(k) { try { return localStorage.getItem('gdgoc-' + k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem('gdgoc-' + k, v); } catch {} },
 };
-const root = document.documentElement;
 let mentorOn = store.get('mentor') === '1';
-let bigOn = store.get('big') === '1';
 
 $('#list').innerHTML = MEETINGS.map((m, i) => `<a class="p${i + 1}" href="#p${i + 1}-1"><header><span>Pertemuan ${i + 1}</span><h3>${m.title}</h3></header><div><p>${m.goal}</p><ul>${m.topics.map((x) => `<li>${x}</li>`).join('')}</ul><p><strong>Hasil:</strong> ${m.result}</p></div></a>`).join('');
 
@@ -1368,8 +1386,50 @@ function kamusHtml() {
   return `<article class="slide"><header><h1>Kamus istilah</h1><p>Semua istilah IT dari empat pertemuan, diurutkan dari A.</p></header><div class="in"><dl class="term">${names.map((k) => `<dt>${esc(k)}</dt><dd>${all[k]}</dd>`).join('')}</dl></div></article>`;
 }
 
-function show() {
+// ===== Alamat halaman =====
+// Di hosting: /rest-api/3, /database/semua, /kamus.
+// Di file lokal alamat tidak berubah, karena browser tidak mengizinkannya di sana.
+const SLUGS = ['rest-api', 'authentication', 'database', 'object-storage'];
+const ROUTE = new RegExp(`(?:index\\.html|(${SLUGS.join('|')})(?:/(\\d+|semua))?/?|(kamus)/?)$`);
+const HOSTED = /^https?:$/.test(location.protocol) && self === top && !/claude/.test(location.hostname);
+const BASE = HOSTED ? location.pathname.replace(ROUTE, '').replace(/[^/]*$/, '') : '';
+
+// Di dalam kode, halaman disebut "awal", "kamus", "p1-3", atau "p1-semua"
+const toPath = (k) => {
+  const x = /^p(\d)-(.+)$/.exec(k);
+  return BASE + (x ? `${SLUGS[x[1] - 1]}/${x[2]}` : k === 'kamus' ? 'kamus' : '');
+};
+const readPlace = () => {
   const h = location.hash.slice(1);
+  if (/^(awal|kamus|p[1-4]-(\d+|semua))$/.test(h)) return h;
+  if (!HOSTED) return history.state?.k || 'awal';
+  const x = ROUTE.exec(location.pathname) || [];
+  return x[1] ? `p${SLUGS.indexOf(x[1]) + 1}-${x[2] || 1}` : x[3] || 'awal';
+};
+const remember = (k, how) => {
+  const url = HOSTED ? toPath(k) : location.protocol === 'file:' ? location.pathname : undefined;
+  try { history[how]({ k }, '', url); } catch { try { history[how]({ k }, ''); } catch {} }
+};
+let place = readPlace();
+const order = (k) => { const x = /^p(\d)-(\d+)$/.exec(k); return x ? x[1] * 100 + +x[2] : k === 'awal' ? 0 : 999; };
+function go(k, how) {
+  const dir = order(k) < order(place) ? 'back' : 'next';
+  place = k;
+  if (how) remember(k, how);
+  show(dir);
+  scrollTo(0, 0);
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-to]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
+  e.preventDefault();
+  if (a.dataset.to !== place) go(a.dataset.to, 'pushState');
+});
+addEventListener('popstate', (e) => { const k = e.state?.k || readPlace(); if (k !== place) go(k); });
+addEventListener('hashchange', () => { const k = readPlace(); if (location.hash) go(k, 'replaceState'); });
+
+function show(dir) {
+  const h = place;
   const hit = /^p([1-4])-(\d+|semua)$/.exec(h);
   const m = hit ? +hit[1] : 0;
   const all = hit && hit[2] === 'semua';
@@ -1386,15 +1446,24 @@ function show() {
     else {
       const prev = n > 1 ? `<a class="btn" id="prev" href="#p${m}-${n - 1}">Sebelumnya</a>` : '<a class="btn" id="prev" href="#awal">Ke awal</a>';
       const next = n < steps.length ? `<a class="btn next" id="next" href="#p${m}-${n + 1}">Lanjut</a>` : m < 4 ? `<a class="btn next" id="next" href="#p${m + 1}-1">Ke pertemuan ${m + 1}</a>` : '<a class="btn next" id="next" href="#awal">Selesai</a>';
-      $('#slides').innerHTML = slideHtml(m, n) + `<nav class="nav">${prev}<span>${n} dari ${steps.length}</span>${next}</nav>`;
+      $('#slides').innerHTML = slideHtml(m, n) + `<nav class="nav">${prev}<div class="prog"><span>${n} dari ${steps.length}</span><i style="--from:${(n - (dir === 'back' ? -1 : 1)) / steps.length};--to:${n / steps.length}"></i></div>${next}</nav>`;
     }
     $('#steps [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
+  document.title = n ? `${steps[n - 1].t} | ${MEETINGS[m - 1].tab.slice(3)}` : 'Belajar Backend GDGoC';
   wire();
-  scrollTo(0, 0);
+  // Animasi masuk: hanya saat berpindah halaman
+  const box = m || h === 'kamus' ? $('#slides') : $('#home');
+  box.classList.remove('next', 'back');
+  if (dir && !all) { void box.offsetWidth; box.classList.add(dir); }
 }
 
 function wire() {
+  // Tautan ditulis sebagai #p1-3 di materi, lalu diubah ke alamat sebenarnya
+  document.querySelectorAll('a[href^="#"]').forEach((a) => {
+    a.dataset.to = a.getAttribute('href').slice(1);
+    if (HOSTED) a.href = toPath(a.dataset.to);
+  });
   document.querySelectorAll('#slides .check input, #slides .inst input').forEach((c) => {
     c.checked = store.get('c-' + c.id) === '1';
     c.onchange = () => {
@@ -1412,7 +1481,7 @@ function wire() {
     img.onerror = slot;
     img.alt = f.dataset.cap;
     slot();
-    img.src = `img/${f.dataset.img}.png`;
+    img.src = `${BASE}img/${f.dataset.img}.png`;
   });
   if ($('#sgo')) wireSim();
 }
@@ -1456,11 +1525,8 @@ addEventListener('keydown', (e) => {
 });
 
 function flags() {
-  root.classList.toggle('big', bigOn);
-  $('#big').setAttribute('aria-pressed', bigOn);
   $('#mentor').setAttribute('aria-pressed', mentorOn);
 }
-$('#big').onclick = () => { bigOn = !bigOn; store.set('big', bigOn ? '1' : '0'); flags(); };
 $('#mentor').onclick = () => { mentorOn = !mentorOn; store.set('mentor', mentorOn ? '1' : '0'); flags(); show(); };
 
 // Simulasi alur request di halaman awal
@@ -1526,8 +1592,8 @@ function wireSim() {
 }
 
 flags();
-addEventListener('hashchange', show);
-show();
+remember(place, 'replaceState');
+show('next');
 }
 </script>
 </body>

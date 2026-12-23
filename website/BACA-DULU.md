@@ -7,6 +7,12 @@
 3. Pengaturannya terisi dari `netlify.toml`: folder yang ditampilkan adalah `website`, tanpa build command.
 4. Tekan Deploy. Setelah itu, setiap push ke branch `main` memperbarui website otomatis.
 
+## Melihat di laptop sebelum push
+
+Dari folder yang berisi `website`, jalankan `npx serve -s website`, lalu buka alamat yang muncul di terminal.
+Kalau `index.html` dibuka langsung dengan klik dua kali, materinya tetap jalan, tapi alamat di browser tidak berubah.
+File `_redirects` dipakai Netlify supaya alamat seperti `/rest-api/3` bisa dibuka langsung. Jangan dihapus.
+
 ## Screenshot yang perlu diambil
 
 Simpan sebagai PNG di folder `img`. Gambar langsung muncul di website. Selama belum ada, peserta tidak melihat apa-apa, dan tempatnya hanya terlihat saat Catatan pengajar aktif.

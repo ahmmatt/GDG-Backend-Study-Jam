@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Belajar Backend GDGoC</title>
+<meta name="claude:search" content="Materi belajar backend untuk pemula dalam bahasa Indonesia, empat pertemuan: REST API dengan Express, authentication dengan Firebase, database Firestore, dan object storage untuk upload gambar. Peserta membuka langkah satu per satu seperti slide, menyalin kode, mencentang daftar, dan mencoba simulasi API. Tampilan abu-abu terang dengan bidang biru, merah, hijau, dan kuning bergaris hitam. Mirip codelab atau workshop slides.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Poppins:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eeeeee,#1b1b1b);--card:light-dark(#fff,#272727);--ink:light-dark(#1e1e1e,#f1f1f1);--soft:light-dark(#565656,#b9b9b9);--line:light-dark(#1e1e1e,#8a8a8a);--hair:light-dark(#d2d2d2,#444);--link:light-dark(#1a56c4,#8ab4f8);--blue:#4c8bf5;--red:#f0604f;--green:#3fb562;--yellow:#fbbc04;--c:var(--blue)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:100%}html.big{font-size:125%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
+p,ul,ol{margin:0 0 1rem}li{margin-bottom:.35rem}a{color:var(--link)}img{max-width:100%}
+code{font:.9em 'JetBrains Mono',ui-monospace,monospace;background:light-dark(#e4e8f1,#38404f);padding:.1em .35em;border-radius:4px;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:.4rem 1rem;border:2px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-weight:500;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button:hover,.btn:hover{background:var(--yellow);color:#1e1e1e}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.p1{--c:var(--blue)}.p2{--c:var(--red)}.p3{--c:var(--green)}.p4{--c:var(--yellow)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;padding:.6rem max(3vw,16px);background:var(--card);border-bottom:2px solid var(--line)}
+.top .name{font-weight:600;color:var(--ink);text-decoration:none;margin-right:auto;line-height:1.25}
+.top .name small{display:block;font-weight:400;font-size:.82rem;color:var(--soft)}
+.tabs{display:flex;gap:.35rem;overflow-x:auto}
+.tabs a{flex:none;min-height:44px;padding:0 .9rem;display:grid;place-items:center;border:2px solid transparent;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500;font-size:.95rem}
+.tabs a:hover{border-color:var(--hair)}
+.tabs a[aria-current]{background:var(--c);border-color:var(--line);color:#1e1e1e}
+.tools{display:flex;gap:.35rem}.tools button{font-size:.85rem;padding:.2rem .7rem}
+.tools [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media print{.top,.nav,.steps,.foot,.copy{display:none!important}}
+</style>
+<header class="top">
+  <a class="name" href="#awal">Study Jam Backend<small>GDG on Campus UIN Alauddin Makassar</small></a>
+  <nav class="tabs" id="tabs" aria-label="Pertemuan"></nav>
+  <div class="tools">
+    <button id="big" aria-pressed="false">Perbesar</button>
+    <button id="mentor" aria-pressed="false">Catatan pengajar</button>
+  </div>
+</header>
+
+<style>
+.hero{background:var(--blue);color:#1e1e1e;border-bottom:2px solid var(--line);padding:clamp(28px,4vw,56px) max(5vw,16px);overflow:hidden}
+.hero>div{max-width:1240px;margin:auto}
+.hero h1{font-size:clamp(2rem,4.6vw,3.25rem);max-width:17ch}
+.hero p{max-width:58ch;margin:.9rem 0 1.5rem;font-size:1.08rem}
+.trip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.st{position:relative;background:#fff;color:#1e1e1e;border:2.5px solid #1e1e1e;border-radius:16px;padding:14px 12px;text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:transform .8s,background .8s}
+.st svg{width:100%;height:84px}.st b{font-weight:600;line-height:1.2}.st span{font-size:.85rem;line-height:1.4}
+.st:not(:last-child)::after{content:"";position:absolute;right:-16.5px;top:56px;width:16px;height:2.5px;background:#1e1e1e}
+.st.on{background:var(--yellow);transform:translateY(-8px)}.st.stop{background:#ffb4a9;transform:translateY(-8px)}
+.go{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+.go button{background:#fff;color:#1e1e1e;border-color:#1e1e1e}.go output{font-weight:500;font-size:1.1rem;flex:1 1 100%;min-height:3.4em;display:flex;align-items:center}
+.flow{max-width:1240px;margin:auto;padding:clamp(28px,4vw,56px) 16px}.flow>h2{font-size:clamp(1.6rem,3vw,2.2rem)}.flow>p{margin:.5rem 0 1.4rem;max-width:62ch}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px}
+.list a{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column}
+.list header{background:var(--c);color:#1e1e1e;border-bottom:2px solid var(--line);padding:14px 18px;min-height:7.2rem}.list header span{font-weight:500;font-size:.95rem}.list h3{font-size:1.3rem;margin-top:4px}
+.list div{padding:16px 18px;display:flex;flex-direction:column;flex:1}.list ul{padding-left:1.1rem;margin:0 0 1rem}.list li{line-height:1.45}.list p{margin:0;line-height:1.5}.list p:last-child{margin-top:auto;padding-top:12px;border-top:1px solid var(--hair)}.list p+ul{margin-top:.8rem}
+@media(max-width:760px){.trip{grid-template-columns:minmax(0,1fr);gap:10px}.st{display:grid;grid-template-columns:64px 1fr;column-gap:12px;padding:8px 12px}.st svg{height:52px;grid-row:span 2}.st b{align-self:end}.st:not(:last-child)::after{right:auto;left:42px;top:auto;bottom:-13px;width:2.5px;height:11px}.st.on,.st.stop{transform:none}}
+</style>
+<main id="home">
+  <section class="hero"><div>
+    <h1>Materi backend web development</h1>
+    <p>Kamu akan membuat Bookshelf API, yaitu backend untuk mengelola data buku. Tekan tombol di bawah untuk melihat apa yang terjadi saat satu request dikirim ke API.</p>
+    <div class="trip" id="trip">
+      <a class="st" href="#p1-1"><svg viewBox="0 0 100 80"><rect x="8" y="10" width="84" height="50" rx="6" fill="#4c8bf5" stroke="#1e1e1e" stroke-width="3"/><path d="M20 24h34M20 35h50M20 46h24" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M34 70h32" stroke="#1e1e1e" stroke-width="5" stroke-linecap="round"/></svg><b>Postman</b><span>Mengirim request</span></a>
+      <a class="st" href="#p2-1"><svg viewBox="0 0 100 80"><path d="M50 6 82 18v22c0 18-14 29-32 35C32 69 18 58 18 40V18z" fill="#f0604f" stroke="#1e1e1e" stroke-width="3"/><path d="m35 40 11 11 20-22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><b>verifyToken</b><span>Memeriksa token (pertemuan 2)</span></a>
+      <a class="st" href="#p1-1"><svg viewBox="0 0 100 80"><path d="M42 8H34q-9 0-9 9v12q0 9-9 11 9 2 9 11v12q0 9 9 9h8M58 8h8q9 0 9 9v12q0 9 9 11-9 2-9 11v12q0 9-9 9h-8" fill="none" stroke="#1e1e1e" stroke-width="13"/><path d="M42 8H34q-9 0-9 9v12q0 9-9 11 9 2 9 11v12q0 9 9 9h8M58 8h8q9 0 9 9v12q0 9 9 11-9 2-9 11v12q0 9-9 9h-8" fill="none" stroke="#fbbc04" stroke-width="7"/></svg><b>Controller</b><span>Memproses request (pertemuan 1)</span></a>
+      <a class="st" href="#p4-1"><svg viewBox="0 0 100 80"><rect x="14" y="8" width="72" height="62" rx="6" fill="#fff" stroke="#1e1e1e" stroke-width="3"/><circle cx="66" cy="27" r="8" fill="#fbbc04" stroke="#1e1e1e" stroke-width="3"/><path d="m16 62 22-26 17 19 10-10 20 18v5H16z" fill="#4c8bf5" stroke="#1e1e1e" stroke-width="3" stroke-linejoin="round"/></svg><b>Object Storage</b><span>Menyimpan gambar (pertemuan 4)</span></a>
+      <a class="st" href="#p3-1"><svg viewBox="0 0 100 80"><path d="M20 18v44c0 14 60 14 60 0V18" fill="#3fb562" stroke="#1e1e1e" stroke-width="3"/><path d="M20 40c0 14 60 14 60 0" fill="none" stroke="#1e1e1e" stroke-width="3"/><ellipse cx="50" cy="18" rx="30" ry="10" fill="#a5e3b6" stroke="#1e1e1e" stroke-width="3"/></svg><b>Firestore</b><span>Menyimpan data (pertemuan 3)</span></a>
+    </div>
+    <div class="go"><button id="sendok">Kirim dengan token</button><button id="sendno">Kirim tanpa token</button><output id="tripmsg">Penjelasan setiap langkah akan muncul di sini.</output></div>
+  </div></section>
+  <section class="flow"><h2>Alur materi</h2><p>Setiap pertemuan melanjutkan project dari pertemuan sebelumnya, jadi ikuti sesuai urutan.</p><div class="list" id="list"></div></section>
+</main>
+
+<style>
+.wrap{max-width:1320px;margin:auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;padding:24px max(3vw,16px) 48px;align-items:start}
+.steps{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;font-size:.92rem}
+.steps a{display:grid;grid-template-columns:26px 1fr;gap:8px;padding:7px 10px;color:var(--ink);text-decoration:none;border-radius:8px;line-height:1.35;border:2px solid transparent}
+.steps a:hover{border-color:var(--hair)}.steps a[aria-current]{background:var(--c);color:#1e1e1e;border-color:var(--line);font-weight:600}
+.steps i{font-style:normal;color:var(--soft);text-align:right}.steps a[aria-current] i{color:inherit}
+.slide{background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:22px}
+.slide>header{background:var(--c);color:#1e1e1e;border-bottom:2px solid var(--line);padding:clamp(18px,2.6vw,34px)}
+.slide h1{font-size:clamp(1.7rem,3.3vw,2.6rem)}.slide header p{margin:.6rem 0 0;max-width:62ch;font-size:1.05rem}
+.in{padding:clamp(18px,2.6vw,34px)}.in>*{max-width:900px}.in>p,.in>ul,.in>ol{max-width:68ch}.in>:last-child{margin-bottom:0}
+.in h3{font-size:1.2rem;margin:1.7rem 0 .6rem}.in>h3:first-child{margin-top:0}
+.code{border:2px solid #1e1e1e;border-radius:12px;overflow:hidden;margin:0 0 1.1rem;background:#1f2430;color:#e8eaf0}
+.code>div{display:flex;align-items:center;gap:10px;background:#d9dde6;color:#1e1e1e;padding:4px 6px 4px 14px;min-height:48px;font-size:.88rem;font-weight:500}
+.code>div span{margin-right:auto;overflow-wrap:anywhere;line-height:1.3}.code .copy{background:#fff;color:#1e1e1e;border-color:#1e1e1e;min-height:38px;padding:0 .9rem;font-size:.86rem;flex:none}.code .copy:hover{background:var(--yellow)}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font:.88rem/1.65 'JetBrains Mono',ui-monospace,monospace;tab-size:2}
+.code.type{border-color:var(--yellow);box-shadow:0 0 0 2px #1e1e1e}.code.type>div{background:var(--yellow)}
+.code pre i{font-style:normal;color:#9aa4b8}.code pre b{font-weight:400;color:#ffb37a}.code pre u{text-decoration:none;color:#a8dc9a}
+details{border:2px solid var(--line);border-radius:12px;margin:0 0 1.1rem;background:var(--card)}
+summary{cursor:pointer;padding:11px 16px;font-weight:500}details[open]>summary{border-bottom:2px solid var(--hair)}
+details>:not(summary){margin:14px 16px}details .code{margin:0;border:0;border-radius:0 0 10px 10px}details>.code{margin:0}
+dl.term{margin:0 0 1.1rem;background:light-dark(#e3ecfd,#26344d);border-radius:12px;padding:14px 18px}
+dl.term dt{font-weight:600}dl.term dd{margin:0 0 .6rem}dl.term dd:last-child{margin:0}
+.box{border-radius:12px;padding:14px 18px;margin:0 0 1.1rem}.box>:last-child{margin:0}.box>b{display:block}
+.ok{background:light-dark(#dcf3e2,#213d2a)}.warn{background:light-dark(#fde2de,#4b2a26)}
+.note{background:light-dark(#fff1c4,#453a17);border:2px dashed var(--line)}
+table{border-collapse:collapse;width:100%;margin:0 0 1.1rem}th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--hair);vertical-align:top;line-height:1.5}th{font-weight:600;border-bottom:2px solid var(--line)}
+.check{list-style:none;padding:0}.check label{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:8px 0;cursor:pointer}
+.check input{width:22px;height:22px;margin:2px 0 0;accent-color:#2f8f4e}
+.inst{list-style:none;padding:0;margin:0 0 1rem}.inst>li{border:2px solid var(--line);border-radius:12px;margin:0 0 .7rem;overflow:hidden}.inst>li.miss{border-color:var(--red)}
+.inst .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 10px 8px 16px}.inst label{flex:1 1 200px;display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;font-weight:500}.inst input{width:22px;height:22px;flex:none;accent-color:#2f8f4e}
+.how{border-top:2px solid var(--hair);padding:16px}.how>:last-child{margin:0}.dl{display:flex;flex-wrap:wrap;gap:10px}.btn.main{background:var(--c);color:#1e1e1e}.btn.main:hover{background:var(--yellow)}
+.cek{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.cek output{flex:1 1 240px;font-weight:500}
+figure{margin:0 0 1.1rem}figure img{border:2px solid var(--line);border-radius:10px;display:block}figcaption{font-size:.88rem;color:var(--soft);margin-top:6px}
+.slot{border:2px dashed var(--line);border-radius:10px;padding:14px 18px;font-size:.92rem}
+.nav{display:flex;gap:12px;justify-content:space-between;align-items:center}.nav .btn.next{background:var(--c);color:#1e1e1e}
+.sim{border:2px solid var(--line);border-radius:14px;padding:16px;margin:0 0 1.1rem;background:var(--bg)}
+.sim .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.sim select,.sim input,.sim textarea{border:2px solid var(--line);border-radius:10px;background:var(--card);padding:.4rem .7rem;min-height:44px}
+.sim input{flex:1 1 200px}.sim textarea{width:100%;font:.88rem/1.5 'JetBrains Mono',monospace;margin-bottom:10px}.sim .row button{font-size:.88rem}.sim #sgo{background:var(--blue);color:#1e1e1e}
+.sim output b{display:block;margin-bottom:6px}
+.foot{padding:24px 16px;text-align:center;color:var(--soft);font-size:.9rem;border-top:2px solid var(--hair)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:14px}.steps{position:static;max-height:none;display:flex;overflow-x:auto;gap:4px}.steps a{flex:none;grid-template-columns:auto;min-width:44px;min-height:44px;place-items:center;background:var(--card);border-color:var(--hair)}.steps a span{display:none}.steps i{text-align:center}}
+@media(max-width:600px){table{font-size:.9rem}.nav .btn{flex:1;font-size:.92rem}.top .name{flex:1 1 100%}.top .tabs{flex:1 1 100%}}
+@media print{.how[hidden]{display:block!important}.inst button,.cek{display:none!important}.dl a.btn{background:none;justify-content:flex-start;text-align:left;display:block;flex:1 1 100%;border:0;padding:0;min-height:0;text-decoration:underline}.dl a::after{content:" (" attr(href) ")";font-weight:400;overflow-wrap:anywhere}.inst>li{overflow:visible;break-inside:avoid}body{background:#fff}.slide{border:0;border-radius:0;overflow:visible}.slide>header{break-after:avoid;break-inside:avoid}.box,dl.term{break-inside:avoid}.code{overflow:visible}.code>div{break-after:avoid}h3{break-after:avoid}.wrap{display:block;padding:0}.code pre{white-space:pre-wrap;overflow-wrap:anywhere}}
+</style>
+<div class="wrap" id="view" hidden>
+  <nav class="steps" id="steps" aria-label="Langkah"></nav>
+  <main id="slides"></main>
+</div>
+<footer class="foot">Materi Study Jam Backend, GDG on Campus UIN Alauddin Makassar. <a href="#kamus">Kamus istilah</a></footer>
+
+<!-- Isi file kode. Ubah di sini kalau kodenya berubah; semua halaman ikut berubah. -->
+<script type="text/plain" data-file="pertemuan-1/.gitignore">
+node_modules/
+.env
+serviceAccountKey.json
+</script>
+<script type="text/plain" data-file="pertemuan-1/server.js">
+// server.js: tugasnya hanya menyalakan server
+const app = require('./src/app');
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log(`Server berjalan di http://localhost:${PORT}`);
+});
+</script>
+<script type="text/plain" data-file="pertemuan-1/src/app.js">
+// src/app.js: pengaturan aplikasi Express
+const express = require('express');
+const bookRoutes = require('./routes/bookRoutes');
+
+const app = express();
+
+app.use(express.json()); // supaya server bisa membaca kiriman JSON
+app.use('/api/books', bookRoutes);
+
+module.exports = app;
+</script>
+<script type="text/plain" data-file="pertemuan-1/src/controllers/bookController.js">
+// src/controllers/bookController.js: logika untuk setiap endpoint
+const books = require('../data/books');
+
+// GET /api/books  (bisa ditambah ?title=clean untuk mencari)
+const getAllBooks = (req, res) => {
+  const { title } = req.query;
+  let result = books;
+
+  if (title) {
+    const keyword = String(title).toLowerCase();
+    result = books.filter((book) => book.title.toLowerCase().includes(keyword));
+  }
+
+  return res.status(200).json({
+    status: 'success',
+    total: result.length,
+    data: result,
+  });
+};
+
+// GET /api/books/:id
+const getBookById = (req, res) => {
+  const id = Number(req.params.id); // dari URL selalu teks, jadi diubah ke angka
+  const book = books.find((b) => b.id === id);
+
+  if (!book) {
+    return res.status(404).json({
+      status: 'fail',
+      message: `Buku dengan id ${req.params.id} tidak ditemukan`,
+    });
+  }
+
+  return res.status(200).json({ status: 'success', data: book });
+};
+
+// POST /api/books
+const createBook = (req, res) => {
+  const { title, author, year, isFinished } = req.body ?? {};
+
+  if (!title || String(title).trim() === '') {
+    return res.status(400).json({ status: 'fail', message: 'Properti "title" wajib diisi' });
+  }
+  if (!author || String(author).trim() === '') {
+    return res.status(400).json({ status: 'fail', message: 'Properti "author" wajib diisi' });
+  }
+
+  // Cari id terbesar, lalu tambah 1
+  const newId = books.length > 0 ? Math.max(...books.map((b) => b.id)) + 1 : 1;
+
+  const newBook = {
+    id: newId,
+    title: String(title),
+    author: String(author),
+    year: year ?? null,
+    isFinished: isFinished ?? false,
+  };
+
+  books.push(newBook);
+
+  return res.status(201).json({
+    status: 'success',
+    message: 'Buku berhasil ditambahkan',
+    data: newBook,
+  });
+};
+
+module.exports = { getAllBooks, getBookById, createBook };
+</script>
+<script type="text/plain" data-file="pertemuan-1/src/data/books.js">
+const books = [
+  {
+    id: 1,
+    title: "Clean Code",
+    author: "Robert C. Martin",
+    year: 2008,
+    isFinished: true,
+  },
+  {
+    id: 2,
+    title: "Atomic Habits",
+    author: "James Clear",
+    year: 2018,
+    isFinished: false,
+  },
+  {
+    id: 3,
+    title: "The Pragmatic Programmer",
+    author: "Andrew Hunt",
+    year: 1999,
+    isFinished: false,
+  },
+];
+
+module.exports = books;
+</script>
+<script type="text/plain" data-file="pertemuan-1/src/routes/bookRoutes.js">
+// src/routes/bookRoutes.js: daftar endpoint
+const express = require('express');
+const { getAllBooks, getBookById, createBook } = require('../controllers/bookController');
+
+const router = express.Router();
+
+router.get('/', getAllBooks);
+router.get('/:id', getBookById);
+router.post('/', createBook);
+
+module.exports = router;
+</script>
+<script type="text/plain" data-file="pertemuan-2/.env.example">
+GOOGLE_APPLICATION_CREDENTIALS=./serviceAccountKey.json
+PORT=3000
+</script>
+<script type="text/plain" data-file="pertemuan-2/.gitignore">
+node_modules/
+.env
+serviceAccountKey.json
+</script>
+<script type="text/plain" data-file="pertemuan-2/src/config/firebase.js">
+// src/config/firebase.js: menghubungkan server ke Firebase
+require('dotenv').config(); // harus paling atas, supaya isi .env terbaca
+
+const { initializeApp, cert } = require('firebase-admin/app');
+const { getAuth } = require('firebase-admin/auth');
+
+const serviceAccount = require(`../../${process.env.GOOGLE_APPLICATION_CREDENTIALS}`);
+
+const app = initializeApp({ credential: cert(serviceAccount) });
+
+const adminAuth = getAuth(app);
+
+module.exports = { adminAuth };
+</script>
+<script type="text/plain" data-file="pertemuan-2/src/controllers/bookController.js">
+// src/controllers/bookController.js: logika untuk setiap endpoint
+const books = require('../data/books');
+
+// GET /api/books  (bisa ditambah ?title=clean untuk mencari)
+const getAllBooks = (req, res) => {
+  const { title } = req.query;
+  let result = books;
+
+  if (title) {
+    const keyword = String(title).toLowerCase();
+    result = books.filter((book) => book.title.toLowerCase().includes(keyword));
+  }
+
+  return res.status(200).json({
+    status: 'success',
+    total: result.length,
+    data: result,
+  });
+};
+
+// GET /api/books/:id
+const getBookById = (req, res) => {
+  const id = Number(req.params.id); // dari URL selalu teks, jadi diubah ke angka
+  const book = books.find((b) => b.id === id);
+
+  if (!book) {
+    return res.status(404).json({
+      status: 'fail',
+      message: `Buku dengan id ${req.params.id} tidak ditemukan`,
+    });
+  }
+
+  return res.status(200).json({ status: 'success', data: book });
+};
+
+// POST /api/books
+const createBook = (req, res) => {
+  const { title, author, year, isFinished } = req.body ?? {};
+
+  if (!title || String(title).trim() === '') {
+    return res.status(400).json({ status: 'fail', message: 'Properti "title" wajib diisi' });
+  }
+  if (!author || String(author).trim() === '') {
+    return res.status(400).json({ status: 'fail', message: 'Properti "author" wajib diisi' });
+  }
+
+  // Cari id terbesar, lalu tambah 1
+  const newId = books.length > 0 ? Math.max(...books.map((b) => b.id)) + 1 : 1;
+
+  const newBook = {
+    id: newId,
+    title: String(title),
+    author: String(author),
+    year: year ?? null,
+    isFinished: isFinished ?? false,
+  };
+
+  books.push(newBook);
+
+  return res.status(201).json({
+    status: 'success',
+    message: 'Buku berhasil ditambahkan',
+    data: newBook,
+  });
+};
+
+// PUT /api/books/:id  (hanya mengubah data yang dikirim)
+const updateBook = (req, res) => {
+  const id = Number(req.params.id);
+  const index = books.findIndex((b) => b.id === id);
+
+  if (index === -1) {
+    return res.status(404).json({
+      status: 'fail',
+      message: `Buku dengan id ${req.params.id} tidak ditemukan`,
+    });
+  }
+
+  const { title, author, year, isFinished } = req.body ?? {};
+
+  if (title !== undefined && String(title).trim() === '') {
+    return res.status(400).json({ status: 'fail', message: 'title tidak boleh kosong' });
+  }
+
+  const oldBook = books[index];
+  books[index] = {
+    id: oldBook.id,
+    title: String(title ?? oldBook.title), // kalau tidak dikirim, pakai yang lama
+    author: String(author ?? oldBook.author),
+    year: year ?? oldBook.year,
+    isFinished: isFinished ?? oldBook.isFinished,
+  };
+
+  return res.status(200).json({
+    status: 'success',
+    message: 'Buku berhasil diperbarui',
+    data: books[index],
+  });
+};
+
+// DELETE /api/books/:id
+const deleteBook = (req, res) => {
+  const id = Number(req.params.id);
+  const index = books.findIndex((b) => b.id === id);
+
+  if (index === -1) {
+    return res.status(404).json({
+      status: 'fail',
+      message: `Buku dengan id ${req.params.id} tidak ditemukan`,
+    });
+  }
+
+  books.splice(index, 1); // hapus 1 buku di posisi index
+
+  return res.status(200).json({ status: 'success', message: 'Buku berhasil dihapus' });
+};
+
+module.exports = { getAllBooks, getBookById, createBook, updateBook, deleteBook };
+</script>
+<script type="text/plain" data-file="pertemuan-2/src/middlewares/verifyToken.js">
+// src/middlewares/verifyToken.js: middleware untuk memeriksa token
+const { adminAuth } = require('../config/firebase');
+
+const verifyToken = async (req, res, next) => {
+  const authHeader = req.headers.authorization; // isinya: "Bearer eyJhbGci..."
+
+  // Pemeriksaan 1: tokennya dibawa atau tidak?
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({
+      status: 'fail',
+      message: 'Akses ditolak. Kirim header Authorization: Bearer <token>',
+    });
+  }
+
+  const idToken = authHeader.split(' ')[1]; // ambil bagian setelah kata Bearer
+
+  // Pemeriksaan 2: tokennya asli dan belum kedaluwarsa?
+  try {
+    req.user = await adminAuth.verifyIdToken(idToken); // berisi uid, email, dll.
+  } catch (error) {
+    console.error('Verifikasi token gagal:', error.message);
+    return res.status(401).json({
+      status: 'fail',
+      message: 'Token tidak valid atau sudah kedaluwarsa',
+    });
+  }
+
+  return next(); // token valid, lanjut ke controller
+};
+
+module.exports = verifyToken;
+</script>
+<script type="text/plain" data-file="pertemuan-2/src/routes/bookRoutes.js">
+// src/routes/bookRoutes.js
+const express = require('express');
+const {
+  getAllBooks,
+  getBookById,
+  createBook,
+  updateBook,
+  deleteBook,
+} = require('../controllers/bookController');
+const verifyToken = require('../middlewares/verifyToken');
+
+const router = express.Router();
+
+router.get('/', getAllBooks);
+router.get('/:id', getBookById);
+
+// verifyToken jalan lebih dulu, baru createBook
+router.post('/', verifyToken, createBook);
+
+// TUGAS: dua endpoint ini belum memeriksa token. Pasang verifyToken seperti pada POST.
+router.put('/:id', updateBook);
+router.delete('/:id', deleteBook);
+
+module.exports = router;
+</script>
+<script type="text/plain" data-file="pertemuan-3/src/config/firebase.js">
+// src/config/firebase.js: menghubungkan server ke Firebase
+require('dotenv').config(); // harus paling atas, supaya isi .env terbaca
+
+const { initializeApp, cert } = require('firebase-admin/app');
+const { getAuth } = require('firebase-admin/auth');
+const { getFirestore } = require('firebase-admin/firestore'); // BARU
+
+const serviceAccount = require(`../../${process.env.GOOGLE_APPLICATION_CREDENTIALS}`);
+
+const app = initializeApp({ credential: cert(serviceAccount) });
+
+const adminAuth = getAuth(app);
+const adminDb = getFirestore(app); // BARU: koneksi ke database
+
+module.exports = { adminAuth, adminDb };
+</script>
+<script type="text/plain" data-file="pertemuan-3/src/controllers/bookController.js">
+// src/controllers/bookController.js: sekarang datanya di Firestore
+const { adminDb } = require('../config/firebase');
+
+const booksCollection = adminDb.collection('books');
+
+// GET /api/books  (publik)
+const getAllBooks = async (req, res) => {
+  try {
+    const { title } = req.query;
+
+    const snapshot = await booksCollection.get(); // tunggu jawaban database
+    let books = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+
+    if (title) {
+      const keyword = String(title).toLowerCase();
+      books = books.filter((book) => String(book.title).toLowerCase().includes(keyword));
+    }
+
+    return res.status(200).json({ status: 'success', total: books.length, data: books });
+  } catch (error) {
+    console.error('Error getAllBooks:', error.message);
+    return res.status(500).json({ status: 'error', message: 'Gagal mengambil data buku' });
+  }
+};
+
+// GET /api/books/:id
+const getBookById = async (req, res) => {
+  try {
+    const { id } = req.params; // id Firestore berupa teks acak, tidak perlu Number()
+    const doc = await booksCollection.doc(id).get();
+
+    if (!doc.exists) {
+      return res.status(404).json({
+        status: 'fail',
+        message: `Buku dengan id ${id} tidak ditemukan`,
+      });
+    }
+
+    return res.status(200).json({ status: 'success', data: { id: doc.id, ...doc.data() } });
+  } catch (error) {
+    console.error('Error getBookById:', error.message);
+    return res.status(500).json({ status: 'error', message: 'Gagal mengambil data buku' });
+  }
+};
+
+// POST /api/books
+const createBook = async (req, res) => {
+  try {
+    const { title, author, year, isFinished } = req.body ?? {};
+
+    if (!title || String(title).trim() === '') {
+      return res.status(400).json({ status: 'fail', message: 'Properti "title" wajib diisi' });
+    }
+    if (!author || String(author).trim() === '') {
+      return res.status(400).json({ status: 'fail', message: 'Properti "author" wajib diisi' });
+    }
+
+    const newBook = {
+      title: String(title),
+      author: String(author),
+      year: year ?? null,
+      isFinished: isFinished ?? false,
+      createdBy: req.user.uid, // siapa yang menambah, diambil dari token
+      createdAt: new Date().toISOString(),
+    };
+
+    const docRef = await booksCollection.add(newBook); // id dibuat otomatis
+
+    return res.status(201).json({
+      status: 'success',
+      message: 'Buku berhasil ditambahkan',
+      data: { id: docRef.id, ...newBook },
+    });
+  } catch (error) {
+    console.error('Error createBook:', error.message);
+    return res.status(500).json({ status: 'error', message: 'Gagal menyimpan data buku' });
+  }
+};
+
+// PUT /api/books/:id
+const updateBook = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const docRef = booksCollection.doc(id);
+    const doc = await docRef.get();
+
+    if (!doc.exists) {
+      return res.status(404).json({
+        status: 'fail',
+        message: `Buku dengan id ${id} tidak ditemukan`,
+      });
+    }
+
+    const { title, author, year, isFinished } = req.body ?? {};
+
+    if (title !== undefined && String(title).trim() === '') {
+      return res.status(400).json({ status: 'fail', message: 'title tidak boleh kosong' });
+    }
+
+    // Kumpulkan hanya yang dikirim, karena Firestore menolak nilai undefined
+    const updates = {};
+    if (title !== undefined) updates.title = String(title);
+    if (author !== undefined) updates.author = String(author);
+    if (year !== undefined) updates.year = year;
+    if (isFinished !== undefined) updates.isFinished = isFinished;
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ status: 'fail', message: 'Tidak ada data yang diubah' });
+    }
+
+    updates.updatedAt = new Date().toISOString();
+    await docRef.update(updates);
+
+    return res.status(200).json({
+      status: 'success',
+      message: 'Buku berhasil diperbarui',
+      data: { id: doc.id, ...doc.data(), ...updates },
+    });
+  } catch (error) {
+    console.error('Error updateBook:', error.message);
+    return res.status(500).json({ status: 'error', message: 'Gagal memperbarui data buku' });
+  }
+};
+
+// DELETE /api/books/:id
+const deleteBook = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const docRef = booksCollection.doc(id);
+    const doc = await docRef.get();
+
+    if (!doc.exists) {
+      return res.status(404).json({
+        status: 'fail',
+        message: `Buku dengan id ${id} tidak ditemukan`,
+      });
+    }
+
+    await docRef.delete();
+
+    return res.status(200).json({ status: 'success', message: 'Buku berhasil dihapus' });
+  } catch (error) {
+    console.error('Error deleteBook:', error.message);
+    return res.status(500).json({ status: 'error', message: 'Gagal menghapus data buku' });
+  }
+};
+
+module.exports = { getAllBooks, getBookById, createBook, updateBook, deleteBook };
+</script>
+<script type="text/plain" data-file="pertemuan-3/src/routes/bookRoutes.js">
+// src/routes/bookRoutes.js
+const express = require('express');
+const {
+  getAllBooks,
+  getBookById,
+  createBook,
+  updateBook,
+  deleteBook,
+} = require('../controllers/bookController');
+const verifyToken = require('../middlewares/verifyToken');
+
+const router = express.Router();
+
+router.get('/', getAllBooks); // publik: siapa saja boleh melihat daftar buku
+
+// Selain itu wajib login
+router.get('/:id', verifyToken, getBookById);
+router.post('/', verifyToken, createBook);
+router.put('/:id', verifyToken, updateBook);
+router.delete('/:id', verifyToken, deleteBook);
+
+module.exports = router;
+</script>
+<script type="text/plain" data-file="pertemuan-4/.gitignore">
+node_modules/
+.env
+serviceAccountKey.json
+uploads/
+</script>
+<script type="text/plain" data-file="pertemuan-4/src/app.js">
+// src/app.js: pengaturan aplikasi Express
+const express = require('express');
+const bookRoutes = require('./routes/bookRoutes');
+
+const app = express();
+
+app.use(express.json()); // supaya server bisa membaca kiriman JSON
+app.use('/uploads', express.static('uploads')); // BARU: gambar bisa dibuka di browser
+app.use('/api/books', bookRoutes);
+
+module.exports = app;
+</script>
+<script type="text/plain" data-file="pertemuan-4/src/controllers/bookController.js">
+// src/controllers/bookController.js: teks di Firestore, gambar di tempat lain
+const { adminDb } = require('../config/firebase');
+const { uploadImage } = require('../services/storageService'); // BARU
+
+const booksCollection = adminDb.collection('books');
+
+// GET /api/books  (publik)
+const getAllBooks = async (req, res) => {
+  try {
+    const { title } = req.query;
+
+    const snapshot = await booksCollection.get(); // tunggu jawaban database
+    let books = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+
+    if (title) {
+      const keyword = String(title).toLowerCase();
+      books = books.filter((book) => String(book.title).toLowerCase().includes(keyword));
+    }
+
+    return res.status(200).json({ status: 'success', total: books.length, data: books });
+  } catch (error) {
+    console.error('Error getAllBooks:', error.message);
+    return res.status(500).json({ status: 'error', message: 'Gagal mengambil data buku' });
+  }
+};
+
+// GET /api/books/:id
+const getBookById = async (req, res) => {
+  try {
+    const { id } = req.params; // id Firestore berupa teks acak, tidak perlu Number()
+    const doc = await booksCollection.doc(id).get();
+
+    if (!doc.exists) {
+      return res.status(404).json({
+        status: 'fail',
+        message: `Buku dengan id ${id} tidak ditemukan`,
+      });
+    }
+
+    return res.status(200).json({ status: 'success', data: { id: doc.id, ...doc.data() } });
+  } catch (error) {
+    console.error('Error getBookById:', error.message);
+    return res.status(500).json({ status: 'error', message: 'Gagal mengambil data buku' });
+  }
+};
+
+// POST /api/books  (JSON biasa, atau form-data dengan file "cover")
+const createBook = async (req, res) => {
+  try {
+    const { title, author, year, isFinished, cover } = req.body ?? {};
+
+    if (!title || String(title).trim() === '') {
+      return res.status(400).json({ status: 'fail', message: 'Properti "title" wajib diisi' });
+    }
+    if (!author || String(author).trim() === '') {
+      return res.status(400).json({ status: 'fail', message: 'Properti "author" wajib diisi' });
+    }
+
+    // BARU: di Postman, tipe "cover" masih Text, belum diubah ke File
+    if (cover !== undefined && !req.file) {
+      return res.status(400).json({ status: 'fail', message: 'Field "cover" harus bertipe File' });
+    }
+
+    // BARU: semua isi form-data berupa teks, jadi diubah dulu ke tipe yang benar
+    const yearNumber = year ? Number(year) : null;
+    if (Number.isNaN(yearNumber)) {
+      return res.status(400).json({ status: 'fail', message: 'Properti "year" harus angka' });
+    }
+    const finished = isFinished === true || isFinished === 'true';
+
+    // BARU: simpan gambar kalau ada, lalu catat alamatnya
+    const coverUrl = req.file ? await uploadImage(req.file) : null;
+
+    const newBook = {
+      title: String(title),
+      author: String(author),
+      year: yearNumber,
+      isFinished: finished,
+      coverUrl, // yang disimpan di database hanya alamat gambar
+      createdBy: req.user.uid,
+      createdAt: new Date().toISOString(),
+    };
+
+    const docRef = await booksCollection.add(newBook);
+
+    return res.status(201).json({
+      status: 'success',
+      message: 'Buku berhasil ditambahkan',
+      data: { id: docRef.id, ...newBook },
+    });
+  } catch (error) {
+    console.error('Error createBook:', error.message);
+    return res.status(500).json({ status: 'error', message: 'Gagal menyimpan data buku' });
+  }
+};
+
+// PUT /api/books/:id
+const updateBook = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const docRef = booksCollection.doc(id);
+    const doc = await docRef.get();
+
+    if (!doc.exists) {
+      return res.status(404).json({
+        status: 'fail',
+        message: `Buku dengan id ${id} tidak ditemukan`,
+      });
+    }
+
+    const { title, author, year, isFinished } = req.body ?? {};
+
+    if (title !== undefined && String(title).trim() === '') {
+      return res.status(400).json({ status: 'fail', message: 'title tidak boleh kosong' });
+    }
+
+    // Kumpulkan hanya yang dikirim, karena Firestore menolak nilai undefined
+    const updates = {};
+    if (title !== undefined) updates.title = String(title);
+    if (author !== undefined) updates.author = String(author);
+    if (year !== undefined) updates.year = year;
+    if (isFinished !== undefined) updates.isFinished = isFinished;
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ status: 'fail', message: 'Tidak ada data yang diubah' });
+    }
+
+    updates.updatedAt = new Date().toISOString();
+    await docRef.update(updates);
+
+    return res.status(200).json({
+      status: 'success',
+      message: 'Buku berhasil diperbarui',
+      data: { id: doc.id, ...doc.data(), ...updates },
+    });
+  } catch (error) {
+    console.error('Error updateBook:', error.message);
+    return res.status(500).json({ status: 'error', message: 'Gagal memperbarui data buku' });
+  }
+};
+
+// DELETE /api/books/:id
+const deleteBook = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const docRef = booksCollection.doc(id);
+    const doc = await docRef.get();
+
+    if (!doc.exists) {
+      return res.status(404).json({
+        status: 'fail',
+        message: `Buku dengan id ${id} tidak ditemukan`,
+      });
+    }
+
+    await docRef.delete();
+
+    return res.status(200).json({ status: 'success', message: 'Buku berhasil dihapus' });
+  } catch (error) {
+    console.error('Error deleteBook:', error.message);
+    return res.status(500).json({ status: 'error', message: 'Gagal menghapus data buku' });
+  }
+};
+
+module.exports = { getAllBooks, getBookById, createBook, updateBook, deleteBook };
+</script>
+<script type="text/plain" data-file="pertemuan-4/src/middlewares/upload.js">
+// src/middlewares/upload.js: middleware untuk menerima file
+const multer = require('multer');
+
+const upload = multer({
+  storage: multer.memoryStorage(), // file ditahan sebentar di RAM
+  limits: { fileSize: 2 * 1024 * 1024 }, // maksimal 2 MB
+  fileFilter: (req, file, cb) => {
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (allowed.includes(file.mimetype)) return cb(null, true); // terima
+    return cb(new Error('Tipe file harus JPG, PNG, atau WEBP')); // tolak
+  },
+});
+
+// Menerima satu file dari field bernama "cover"
+const uploadCover = (req, res, next) => {
+  upload.single('cover')(req, res, (err) => {
+    if (!err) return next();
+
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({ status: 'fail', message: 'Ukuran file maksimal 2 MB' });
+    }
+    if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+      return res.status(400).json({ status: 'fail', message: 'Nama field harus "cover", satu file saja' });
+    }
+    return res.status(400).json({ status: 'fail', message: err.message });
+  });
+};
+
+module.exports = uploadCover;
+</script>
+<script type="text/plain" data-file="pertemuan-4/src/routes/bookRoutes.js">
+// src/routes/bookRoutes.js
+const express = require('express');
+const {
+  getAllBooks,
+  getBookById,
+  createBook,
+  updateBook,
+  deleteBook,
+} = require('../controllers/bookController');
+const verifyToken = require('../middlewares/verifyToken');
+const uploadCover = require('../middlewares/upload'); // BARU
+
+const router = express.Router();
+
+router.get('/', getAllBooks); // publik: siapa saja boleh melihat daftar buku
+
+// Selain itu wajib login
+router.get('/:id', verifyToken, getBookById);
+router.post('/', verifyToken, uploadCover, createBook); // BARU: uploadCover di tengah
+router.put('/:id', verifyToken, updateBook);
+router.delete('/:id', verifyToken, deleteBook);
+
+module.exports = router;
+</script>
+<script type="text/plain" data-file="pertemuan-4/src/services/storageService.firebase.js">
+// src/services/storageService.firebase.js: versi Firebase Storage (butuh paket Blaze)
+// Cara pakai: di bookController.js ganti '../services/storageService'
+// menjadi '../services/storageService.firebase'
+const { randomUUID } = require('node:crypto');
+const { getStorage } = require('firebase-admin/storage');
+require('../config/firebase'); // pastikan Firebase sudah terhubung
+
+const bucket = getStorage().bucket(process.env.FIREBASE_STORAGE_BUCKET);
+
+const uploadImage = async (file) => {
+  const extension = file.mimetype.split('/')[1];
+  const path = `books/${randomUUID()}.${extension}`;
+  const token = randomUUID(); // kunci acak supaya gambar bisa dibuka lewat URL
+
+  await bucket.file(path).save(file.buffer, {
+    resumable: false,
+    metadata: {
+      contentType: file.mimetype,
+      metadata: { firebaseStorageDownloadTokens: token },
+    },
+  });
+
+  return `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(path)}?alt=media&token=${token}`;
+};
+
+module.exports = { uploadImage };
+</script>
+<script type="text/plain" data-file="pertemuan-4/src/services/storageService.js">
+// src/services/storageService.js: menyimpan gambar ke folder uploads/ di laptop
+const fs = require('node:fs/promises');
+const { randomUUID } = require('node:crypto');
+
+const uploadImage = async (file) => {
+  const extension = file.mimetype.split('/')[1]; // "image/png" menjadi "png"
+  const fileName = `${randomUUID()}.${extension}`; // nama acak supaya tidak bentrok
+
+  await fs.mkdir('uploads', { recursive: true }); // buat folder kalau belum ada
+  await fs.writeFile(`uploads/${fileName}`, file.buffer);
+
+  return `http://localhost:${process.env.PORT || 3000}/uploads/${fileName}`;
+};
+
+module.exports = { uploadImage };
+</script>
+
+<script>
+// ===== Alat bantu untuk menulis materi =====
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const FILE = (p) => {
+  const el = document.querySelector(`script[data-file="${p}"]`);
+  if (!el) throw new Error('File tidak ada: ' + p);
+  return el.textContent.replace(/^\n/, '').trimEnd();
+};
+// Warna sederhana: komentar, teks, dan kata kunci
+const paint = (s) => s.replace(/(\/\/[^\n]*|^#[^\n]*)|('(?:[^'\\\n]|\\.)*'|`[^`]*`|"(?:[^"\\\n]|\\.)*")|\b(const|let|if|return|async|await|try|catch|require|new|true|false|null|undefined)\b|([\s\S])/gm,
+  (m, c, t, k) => (c ? `<i>${esc(c)}</i>` : t ? `<u>${esc(t)}</u>` : k ? `<b>${k}</b>` : esc(m)));
+const box = (label, text, cls = '', copy = true) => `<div class="code ${cls}"><div><span>${label}</span>${copy ? '<button class="copy">Salin</button>' : ''}</div><pre tabindex="0">${paint(text)}</pre></div>`;
+const code = (label, text) => box(label, text);
+const file = (p) => box(p.replace(/^pertemuan-\d\//, ''), FILE(p));
+const fold = (p) => `<details><summary>Buka file lengkap: ${p.replace(/^pertemuan-\d\//, '')}</summary>${file(p)}</details>`;
+// Mengambil potongan file, dari teks awal sampai teks akhir
+const cut = (p, a, z) => {
+  const s = FILE(p), i = s.indexOf(a), j = s.indexOf(z, i);
+  if (i < 0 || j < 0) throw new Error(`Potongan tidak ketemu di ${p}: ${a}`);
+  return s.slice(i, j + z.length);
+};
+const part = (p, a, z) => box('Potongan dari ' + p.replace(/^pertemuan-\d\//, ''), cut(p, a, z));
+const type = (p, a, z) => box('Ketik sendiri, jangan disalin', cut(p, a, z), 'type', false);
+const term = (o) => `<dl class="term">${Object.entries(o).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const ok = (h) => `<div class="box ok"><b>Hasil yang benar</b>${h}</div>`;
+const warn = (h) => `<div class="box warn">${h}</div>`;
+const quiz = (q, a) => `<details><summary>Tebak dulu: ${q}</summary><p>${a}</p></details>`;
+const shot = (id, cap) => `<figure data-img="${id}" data-cap="${esc(cap)}"></figure>`;
+const check = (id, items) => `<ul class="check">${items.map((t, i) => `<li><label><input type="checkbox" id="${id}-${i}"><span>${t}</span></label></li>`).join('')}</ul>`;
+const table = (head, rows) => `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const trouble = (o) => Object.entries(o).map(([k, v]) => `<details><summary>${k}</summary><div>${v}</div></details>`).join('');
+
+// ===== Aplikasi yang harus dipasang (pertemuan 1) =====
+// Kalau ada Node.js LTS baru, ganti nomor versinya di baris ini saja.
+const NODE_LTS = '26.15.1';
+const TOOLS = [
+  { name: 'Node.js, minimal versi 22',
+    direct: `https://nodejs.org/dist/v${NODE_LTS}/node-v${NODE_LTS}-x64.msi`, page: 'https://nodejs.org/en/download',
+    steps: ['Tekan <strong>Download untuk Windows</strong>, lalu buka file <code>.msi</code> yang terunduh.', 'Tekan <strong>Next</strong>, setujui lisensinya, lalu terus tekan Next. Pilihan lain tidak perlu diubah.', 'Tekan <strong>Install</strong>. Kalau Windows meminta izin, pilih <strong>Yes</strong>.', 'Tekan <strong>Finish</strong>. Kalau VS Code sedang terbuka, tutup lalu buka lagi.'],
+    done: 'Jalankan <code>node -v</code> di terminal. Kalau muncul nomor versi 22 atau lebih, Node.js sudah siap. Versi lama cukup ditimpa dengan cara yang sama.' },
+  { name: 'Visual Studio Code',
+    direct: 'https://go.microsoft.com/fwlink/?LinkID=534107', page: 'https://code.visualstudio.com/download',
+    steps: ['Tekan <strong>Download untuk Windows</strong>, lalu buka file <code>.exe</code> yang terunduh.', 'Setujui lisensinya, lalu tekan <strong>Next</strong>.', 'Di halaman <strong>Select Additional Tasks</strong>, pastikan <strong>Add to PATH</strong> tercentang.', 'Tekan <strong>Install</strong>, lalu <strong>Finish</strong>.'],
+    done: 'Buka Visual Studio Code dari menu Start. Kalau jendelanya muncul, pemasangan berhasil.' },
+  { name: 'Postman',
+    direct: 'https://dl.pstmn.io/download/latest/win64', page: 'https://www.postman.com/downloads/',
+    steps: ['Tekan <strong>Download untuk Windows</strong>, lalu buka file <code>.exe</code> yang terunduh.', 'Tunggu sampai pemasangan selesai. Postman biasanya terbuka sendiri.', 'Boleh membuat akun gratis, boleh juga lanjut tanpa login.'],
+    done: 'Buka Postman dari menu Start. Kalau kamu bisa membuat request baru, Postman sudah siap.' },
+];
+const installs = (id, list) => `<ul class="inst">${list.map((a, i) => `<li><div class="row"><label><input type="checkbox" id="${id}-${i}"><span>${a.name}</span></label><button data-inst="${id}-${i}" aria-expanded="false" aria-controls="${id}-${i}-cara">Belum install?</button></div>
+<div class="how" id="${id}-${i}-cara" hidden><p class="dl"><a class="btn main" href="${a.direct}" target="_blank" rel="noopener">Download untuk Windows</a><a class="btn" href="${a.page}" target="_blank" rel="noopener">Mac, Linux, dan versi lain</a></p><ol>${a.steps.map((s) => `<li>${s}</li>`).join('')}</ol><p><strong>Cara memastikan:</strong> ${a.done}</p></div></li>`).join('')}</ul>
+<p class="cek"><button data-cek="${id}">Cek kelengkapan</button><output id="${id}-hasil">Tekan untuk melihat apa yang masih kurang.</output></p>`;
+
+// ===== Isi materi =====
+const LOGIN = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=WEB_API_KEY_KAMU';
+const LOGIN_BODY = `{
+  "email": "mahasiswa@gdgoc.test",
+  "password": "belajar123",
+  "returnSecureToken": true
+}`;
+
+const MEETINGS = [
+{
+  tab: '1. REST API', title: 'REST API dengan Express',
+  goal: 'Membuat server yang menerima request dan mengirim response dalam format JSON.',
+  topics: ['Client, server, request, dan response', 'HTTP method dan status code', 'Dasar JavaScript yang dipakai di backend', 'Route dan controller di Express'],
+  result: 'API untuk menampilkan dan menambah data buku.',
+  steps: [
+    { t: 'Apa itu API?', min: 10, lead: 'API adalah cara sebuah aplikasi meminta dan mengirim data ke server. Coba simulasinya di bawah.',
+      body: `<div class="sim"><div class="row">
+<button data-m="GET" data-u="/api/books">Lihat semua</button><button data-m="GET" data-u="/api/books?title=clean">Cari "clean"</button><button data-m="GET" data-u="/api/books/99">Buku nomor 99</button><button data-m="POST" data-u="/api/books">Tambah buku</button></div>
+<div class="row"><select id="sm" aria-label="Method"><option>GET</option><option>POST</option></select><input id="su" aria-label="Alamat" value="/api/books" spellcheck="false"><button id="sgo">Kirim</button></div>
+<textarea id="sb" rows="4" aria-label="Isi kiriman" spellcheck="false">{
+  "title": "Filosofi Teras",
+  "author": "Henry Manampiring"
+}</textarea><output id="so"></output></div>
+<p>Perhatikan dua hal pada jawabannya: <strong>angka</strong> di atas (200, 201, 404) dan <strong>data</strong> di bawahnya. Di akhir pertemuan, server buatanmu sendiri yang memberi jawaban seperti ini.</p>
+${quiz('apa yang terjadi kalau "title" dihapus lalu dikirim?', 'Server menjawab 400, artinya kiriman dari kita yang salah. Coba buktikan di atas.')}`,
+      mentor: '<p>Mulai dari sini, jangan dari definisi. Minta satu peserta menyebutkan tombol yang mau ditekan. Alat ini berjalan di browser, jadi aman walau internet kelas lambat.</p>' },
+    { t: 'Client, server, dan database', min: 7, lead: 'Tiga bagian ini bekerja sama setiap kali sebuah aplikasi menampilkan data.',
+      body: `${table(['Bagian', 'Tugasnya', 'Yang kita pakai'], [['Client', 'Mengirim request dan menampilkan hasilnya', 'Postman atau browser'], ['Server', 'Menerima request, mengolahnya, lalu mengirim response', 'Node.js dan Express'], ['Database', 'Menyimpan data secara permanen', 'Firestore, mulai pertemuan 3']])}
+<h3>Urutan kerjanya</h3><ol><li>Client mengirim request ke server lewat API.</li><li>Server memeriksa request itu, lalu mengambil atau menyimpan data.</li><li>Server mengirim response berisi status code dan data.</li></ol>
+${term({ Client: 'Pihak yang mengirim permintaan.', Server: 'Program yang menunggu permintaan, lalu menjawabnya.', Request: 'Permintaan dari client ke server.', Response: 'Jawaban dari server ke client.', API: 'Application Programming Interface, yaitu aturan supaya dua program bisa saling bicara.' })}
+${quiz('kenapa aplikasi HP tidak langsung mengambil data dari database?', 'Alasannya keamanan. Kalau database bisa diakses langsung oleh semua orang, siapa pun bisa membaca, mengubah, atau menghapus isinya. Server memeriksa dulu setiap permintaan.')}` ,
+      mentor: '<p>Hubungkan dengan simulasi di langkah 1: halaman itu client, tombol Kirim mengirim request, dan kotak hasilnya adalah response.</p>' },
+    { t: 'Method dan status code', min: 8, lead: 'Method adalah maksud permintaanmu. Status code adalah jawaban singkat server.',
+      body: `${table(['Method', 'Artinya', 'Contoh'], [['GET', 'Ambil data', '<code>GET /api/books</code>'], ['POST', 'Tambah data', '<code>POST /api/books</code>'], ['PUT', 'Ubah data', '<code>PUT /api/books/1</code>'], ['DELETE', 'Hapus data', '<code>DELETE /api/books/1</code>']])}
+<p>Alamatnya selalu kata benda, yaitu <code>books</code>. Kata kerjanya sudah diwakili oleh method.</p>
+${table(['Kode', 'Artinya'], [['200 (OK)', 'Berhasil'], ['201 (Created)', 'Berhasil, dan ada data baru yang dibuat'], ['400 (Bad Request)', 'Data yang kita kirim salah atau kurang'], ['401 (Unauthorized)', 'Belum login, atau token tidak valid'], ['404 (Not Found)', 'Data atau alamat yang dicari tidak ada'], ['500 (Internal Server Error)', 'Terjadi masalah di server']])}
+<p>Cara cepat mengingatnya: kode 4xx berarti yang meminta yang salah, kode 5xx berarti servernya yang salah.</p>
+${term({ 'RESTful API': 'API yang mengikuti gaya REST: alamat berupa kata benda, aksinya memakai method HTTP.', Endpoint: 'Satu alamat di API, misalnya <code>/api/books</code>.', CRUD: 'Create, Read, Update, Delete: empat hal dasar yang dilakukan pada data.' })}`,
+      mentor: '<p>Tidak perlu dihafal. Tunjuk tabel ini lagi saat menguji di Postman.</p>' },
+    { t: 'Cek alat di laptopmu', min: 5, lead: 'Centang aplikasi yang sudah terpasang. Kalau belum, tekan tombol Belum install untuk melihat caranya.',
+      body: `${installs('p1alat', TOOLS)}
+<h3>Pastikan Node.js terbaca</h3>
+<p>Buka VS Code, pilih menu <strong>Terminal</strong>, lalu <strong>New Terminal</strong>. Jalankan:</p>${code('Terminal', 'node -v\nnpm -v')}
+${ok('<p>Muncul dua nomor versi. Angka pertama dari <code>node -v</code> harus 22 atau lebih.</p>')}
+${trouble({ 'Muncul "running scripts is disabled on this system"': '<p>Ini terjadi di PowerShell. Klik panah kecil di samping tanda tambah pada terminal, pilih <strong>Command Prompt</strong>, lalu coba lagi.</p>', 'Muncul "node is not recognized"': '<p>Node.js belum terpasang, atau VS Code dibuka sebelum pemasangan selesai. Tutup VS Code lalu buka lagi.</p>' })}
+${term({ 'Node.js': 'Program yang membuat JavaScript bisa berjalan di laptop atau server, bukan hanya di browser.', npm: 'Alat untuk memasang library buatan orang lain. Ikut terpasang bersama Node.js.', Postman: 'Aplikasi untuk mengirim request ke API tanpa membuat tampilan dulu.' })}`,
+      mentor: '<p>Buka kelas 30 menit lebih awal untuk yang belum memasang. Satu orang mengajar, satu lagi keliling membantu.</p>' },
+    { t: 'Dasar JavaScript: object dan array', min: 7, lead: 'Hanya bagian yang dipakai hari ini.',
+      body: `${code('Object: satu buku', "const book = { id: 1, title: 'Clean Code', year: 2008 };\n\nconsole.log(book.title); // Clean Code")}
+${code('Array: banyak buku', "const books = [\n  { id: 1, title: 'Clean Code' },\n  { id: 2, title: 'Atomic Habits' },\n];\n\nconsole.log(books.length); // 2\nconsole.log(books[0].title); // Clean Code, karena hitungan mulai dari 0")}
+${quiz('apa isi <code>books[1].title</code>?', 'Atomic Habits. Nomor 1 adalah data kedua.')}
+${term({ const: 'Memberi nama pada sebuah nilai.', Object: 'Satu data yang punya beberapa keterangan, ditulis di dalam <code>{ }</code>.', Array: 'Daftar berisi banyak data, ditulis di dalam <code>[ ]</code>.' })}`,
+      mentor: '<p>Ketik contohnya di file <code>coba.js</code>, lalu jalankan <code>node coba.js</code>. Minta peserta menebak sebelum kamu menekan Enter.</p>' },
+    { t: 'Dasar JavaScript: function dan pencarian', min: 8, lead: 'Tiga hal ini akan muncul terus di controller.',
+      body: `${code('Function', "const sapa = (nama) => {\n  return 'Halo ' + nama;\n};\n\nconsole.log(sapa('Andi')); // Halo Andi")}
+${code('find dan filter', "const books = [\n  { id: 1, title: 'Clean Code' },\n  { id: 2, title: 'Atomic Habits' },\n];\n\nbooks.find((b) => b.id === 2); // satu buku pertama yang cocok\nbooks.filter((b) => b.id > 0); // semua buku yang cocok")}
+${code('Destructuring', "const book = { title: 'Clean Code', author: 'Robert' };\n\nconst { title, author } = book; // ambil dua isi sekaligus\nconsole.log(title); // Clean Code")}
+${quiz('apa hasil <code>books.find((b) => b.id === 99)</code>?', '<code>undefined</code>, artinya tidak ada. Inilah yang nanti kita ubah menjadi jawaban 404.')}
+${term({ Function: 'Kumpulan perintah yang diberi nama dan bisa dipanggil berulang kali.', 'Arrow function': 'Cara singkat menulis function dengan tanda <code>=&gt;</code>.', Destructuring: 'Cara singkat mengambil beberapa isi dari sebuah object.' })}`,
+      mentor: '<p>Cara membaca <code>(b) => b.id === 2</code>: "untuk setiap buku, yang kita sebut b, apakah id-nya sama dengan 2?"</p>' },
+    { t: 'Buat project baru', min: 7, lead: 'Satu folder, dua library.',
+      body: `${code('Terminal', 'mkdir bookshelf-api\ncd bookshelf-api\nnpm init -y\nnpm install express@4\nnpm install -D nodemon\ncode . -r')}
+<p>Buka <code>package.json</code>. Ganti bagian <code>"scripts"</code> menjadi seperti ini. Bagian lain biarkan.</p>
+${code('package.json, bagian scripts', '"scripts": {\n  "start": "node server.js",\n  "dev": "nodemon server.js"\n},')}
+${ok('<p>Ada folder <code>node_modules</code> dan file <code>package.json</code> yang menyebut express dan nodemon.</p>')}
+${trouble({ 'Perintah code . tidak dikenal': '<p>Buka VS Code, pilih <strong>File</strong>, <strong>Open Folder</strong>, lalu pilih folder <code>bookshelf-api</code>.</p>' })}
+${term({ Express: 'Library untuk membuat server di Node.js dengan kode yang pendek.', nodemon: 'Menyalakan ulang server otomatis setiap kali file disimpan.', 'package.json': 'File berisi informasi project: nama, library yang dipakai, dan perintahnya.', Dependency: 'Library yang dibutuhkan project supaya bisa jalan.' })}`,
+      mentor: '<p>Kita sengaja memakai Express 4, sama dengan kode yang sudah kalian uji. Kalau peserta lupa menulis <code>@4</code>, yang terpasang versi 5. Kode ini tetap jalan di sana.</p>' },
+    { t: 'Siapkan folder dan data', min: 6, lead: 'Setiap folder punya satu tugas.',
+      body: `${code('Susunan akhir hari ini', 'bookshelf-api\n  server.js              menyalakan server\n  .gitignore             daftar file yang tidak ikut ke GitHub\n  src\n    app.js               pengaturan Express\n    data/books.js        data contoh sementara\n    controllers/bookController.js   logika setiap endpoint\n    routes/bookRoutes.js            daftar endpoint')}
+<p>Buat file <code>.gitignore</code> dan <code>src/data/books.js</code>, lalu salin isinya.</p>${file('pertemuan-1/.gitignore')}${file('pertemuan-1/src/data/books.js')}
+${term({ 'Mock data': 'Data contoh untuk latihan. Di sini berupa array, jadi hilang saat server dimatikan.', 'module.exports': 'Membagikan isi sebuah file supaya bisa dipakai file lain lewat <code>require</code>.' })}`,
+      mentor: '<p>Tips VS Code: saat membuat file baru, ketik <code>src/data/books.js</code> lengkap. Foldernya ikut dibuat.</p>' },
+    { t: 'Nyalakan server', min: 8, lead: 'Server pertama hanya butuh dua file kecil.',
+      body: `${file('pertemuan-1/server.js')}<p>Untuk sementara, isi <code>src/app.js</code> seperti ini dulu. Nanti kita lengkapi.</p>
+${code('src/app.js, versi sementara', "const express = require('express');\n\nconst app = express();\n\napp.use(express.json()); // supaya server bisa membaca kiriman JSON\n\nmodule.exports = app;")}${code('Terminal', 'npm run dev')}
+${ok('<p>Terminal menulis <code>Server berjalan di http://localhost:3000</code>. Kalau dibuka di browser muncul <code>Cannot GET /</code>. Itu benar, karena belum ada route yang dibuat.</p>')}
+${term({ localhost: 'Alamat laptopmu sendiri. Orang lain tidak bisa membukanya.', Port: 'Nomor untuk membedakan program yang menerima koneksi di satu komputer. Server kita memakai port 3000.', Middleware: 'Kode yang dijalankan di tengah, sebelum request sampai ke tujuannya.' })}`,
+      mentor: '<p>Berhenti di sini sampai semua server menyala. Ini titik cek terpenting hari ini.</p>' },
+    { t: 'Controller: tampilkan semua buku', min: 7, lead: 'Controller berisi kode yang dijalankan saat sebuah endpoint dipanggil.',
+      body: `<p>Buat file <code>src/controllers/bookController.js</code>. Mulai dengan bagian ini:</p>
+${part('pertemuan-1/src/controllers/bookController.js', '// src/controllers', '\n};\n')}
+<h3>Dibaca per bagian</h3><ul><li><code>req</code> berisi permintaan yang masuk. <code>res</code> dipakai untuk menjawab.</li><li><code>req.query</code> berisi tambahan di belakang tanda tanya, misalnya <code>?title=clean</code>.</li><li><code>toLowerCase()</code> membuat pencarian tidak peduli huruf besar atau kecil.</li><li><code>res.status(200).json(...)</code> mengirim kode 200 beserta datanya.</li></ul>
+${term({ Controller: 'Bagian yang menentukan apa yang dilakukan saat sebuah alamat dipanggil.', 'Query parameter': 'Keterangan tambahan di alamat setelah tanda tanya, biasanya untuk mencari atau menyaring.', JSON: 'Format teks untuk bertukar data, bentuknya mirip object JavaScript.' })}`,
+      mentor: '<p>Belum bisa diuji di sini, karena route-nya baru dibuat di langkah 13. Sampaikan ke peserta supaya tidak bingung.</p>' },
+    { t: 'Controller: tampilkan satu buku', min: 8, lead: 'Bagian ini diketik sendiri, supaya tangan ikut belajar.',
+      body: `<p>Tambahkan di bawah kode sebelumnya:</p>${type('pertemuan-1/src/controllers/bookController.js', '// GET /api/books/:id', '\n};\n')}
+<ul><li><code>req.params.id</code> adalah angka di ujung alamat, misalnya 2 dari <code>/api/books/2</code>.</li><li>Kalau bukunya tidak ada, langsung jawab 404 lalu berhenti dengan <code>return</code>.</li></ul>
+${quiz('kenapa harus memakai <code>Number(...)</code>?', 'Isi alamat selalu berupa teks. Teks "2" tidak sama dengan angka 2, jadi harus diubah dulu.')}
+${term({ 'Route parameter': 'Bagian alamat yang nilainya berubah-ubah, ditulis dengan titik dua, misalnya <code>:id</code>.' })}`,
+      mentor: '<p>Tanda <code>`...`</code> pada pesan 404 adalah backtick, letaknya di bawah tombol Esc. Banyak pemula mengetik kutip satu.</p>' },
+    { t: 'Controller: tambah buku', min: 8, lead: 'Jangan langsung percaya pada kiriman orang. Periksa dulu.',
+      body: `<p>Tambahkan bagian terakhir, termasuk baris <code>module.exports</code>:</p>${part('pertemuan-1/src/controllers/bookController.js', '// POST /api/books', 'createBook };')}
+<ul><li><code>req.body</code> berisi data yang dikirim.</li><li>Dua <code>if</code> pertama memeriksa judul dan penulis.</li><li><code>books.push(newBook)</code> memasukkan buku ke daftar.</li><li><code>??</code> berarti: kalau tidak diisi, pakai nilai di sebelah kanan.</li></ul>
+${fold('pertemuan-1/src/controllers/bookController.js')}
+${term({ 'Request body': 'Isi kiriman pada request, biasanya dipakai saat menambah atau mengubah data.', Validasi: 'Memeriksa data sebelum dipakai atau disimpan.' })}`,
+      mentor: '<p>Yang tertinggal bisa membuka "file lengkap" dan menyalin semuanya, supaya kelas tetap jalan bersama.</p>' },
+    { t: 'Route: hubungkan alamat ke controller', min: 7, lead: 'Route menentukan controller mana yang dijalankan untuk setiap method dan alamat.',
+      body: `${file('pertemuan-1/src/routes/bookRoutes.js')}<p>Ganti isi <code>src/app.js</code> dengan versi lengkap:</p>${file('pertemuan-1/src/app.js')}
+<p>Alamat akhirnya adalah gabungan keduanya: <code>/api/books</code> dari app.js ditambah <code>/:id</code> dari router.</p>
+${ok('<p>Buka <code>http://localhost:3000/api/books</code> di browser. Tiga buku muncul.</p>')}
+${term({ Route: 'Aturan yang menghubungkan method dan alamat ke controller yang tepat.' })}`,
+      mentor: '<p>Ini momen berhasil pertama. Beri waktu semua orang melihat hasilnya, lalu istirahat 10 menit.</p>' },
+    { t: 'Uji dengan Postman', min: 25, lead: 'Browser hanya mudah untuk GET. Untuk POST kita pakai Postman.',
+      body: `${table(['Coba ini', 'Hasil'], [['<code>GET http://localhost:3000/api/books</code>', '200'], ['<code>GET http://localhost:3000/api/books?title=clean</code>', '200, hanya 1 buku'], ['<code>GET http://localhost:3000/api/books/2</code>', '200, Atomic Habits'], ['<code>GET http://localhost:3000/api/books/99</code>', '404']])}
+<h3>Menambah buku</h3>${check('p1post', ['Ubah method menjadi <strong>POST</strong>, alamat <code>http://localhost:3000/api/books</code>', 'Buka tab <strong>Body</strong>, pilih <strong>raw</strong>', 'Ubah pilihan <strong>Text</strong> di sampingnya menjadi <strong>JSON</strong>', 'Tempel isi di bawah, lalu tekan <strong>Send</strong>'])}
+${code('Body', '{\n  "title": "Filosofi Teras",\n  "author": "Henry Manampiring",\n  "year": 2018\n}')}${shot('p1-postman-body', 'Postman dengan tab Body, pilihan raw, dan JSON.')}
+${ok('<p><code>201 Created</code>. Kirim GET lagi, sekarang ada 4 buku. Hapus baris <code>"title"</code> lalu kirim ulang, hasilnya <code>400</code>.</p>')}`,
+      mentor: '<p>Matikan proyektor kode dan biarkan mereka mencoba sendiri 10 menit. Kesalahan paling sering: pilihan masih Text, belum JSON.</p>' },
+    { t: 'Kalau muncul error', lead: 'Baca baris pertama pesan error, lalu cari yang mirip di sini.',
+      body: `${trouble({ 'Selalu 400 padahal judul sudah diisi': '<p>Di Postman, pilihan Body masih <strong>Text</strong>. Ubah ke <strong>JSON</strong>. Kalau sudah JSON, pastikan <code>app.use(express.json())</code> berada di atas route.</p>', 'EADDRINUSE: address already in use :::3000': '<p>Server lama masih menyala di terminal lain. Cari terminal itu, tekan Ctrl+C, lalu jalankan <code>npm run dev</code> lagi.</p>', 'Cannot GET /api/books': '<p>Periksa ejaan alamat, terutama huruf s pada <code>books</code>. Lalu pastikan <code>app.js</code> sudah versi lengkap dan semua file sudah disimpan.</p>', 'Route.get() requires a callback function': '<p>Nama function di router tidak sama dengan yang ada di <code>module.exports</code> pada controller. Samakan ejaannya.</p>', 'Cannot find module': '<p>Nama file atau foldernya tidak sesuai dengan yang ditulis di <code>require</code>. Bandingkan huruf demi huruf.</p>' })}`,
+      mentor: '<p>Sebelum kelas, sengaja rusak kode satu per satu sampai kamu pernah melihat kelima error ini.</p>' },
+    { t: 'Rangkuman dan tugas', min: 10, lead: 'Kamu sudah punya server yang menerima request, mengolahnya, dan menjawab.',
+      body: `${check('p1done', ['Aku bisa menjelaskan beda GET dan POST', 'Aku tahu tugas route dan controller', 'Aku pernah melihat jawaban 200, 201, 400, dan 404 dari serverku sendiri'])}
+<h3>Tugas di rumah</h3><p>Tambahkan <code>PUT /api/books/:id</code> untuk mengubah buku dan <code>DELETE /api/books/:id</code> untuk menghapus buku. Kalau id tidak ada, jawab 404.</p>
+<details><summary>Petunjuk</summary><p><code>books.findIndex((b) =&gt; b.id === id)</code> memberi posisi buku, atau -1 kalau tidak ada. <code>books.splice(index, 1)</code> menghapus satu data di posisi itu.</p></details>
+<h3>Tantangan untuk yang sudah mahir</h3><p>Tambahkan <code>?isFinished=true</code> untuk menyaring buku yang sudah selesai dibaca. Ingat, isi query selalu berupa teks.</p>
+<h3>Bawa di pertemuan 2</h3><p>Akun Gmail pribadi. Akun kampus bisa saja dibatasi oleh pengelolanya.</p>`,
+      mentor: '<p>Jawaban tugas ada di langkah 8 pertemuan 2, jadi yang tidak sempat mengerjakan tetap bisa ikut.</p>' },
+  ],
+},
+{
+  tab: '2. Authentication', title: 'Authentication dengan Firebase',
+  goal: 'Memastikan hanya pengguna yang sudah login yang bisa menambah data.',
+  topics: ['Authentication dan authorization', 'Token JWT', 'Middleware verifyToken', 'Firebase Authentication'],
+  result: 'API yang menolak request tanpa token yang valid.',
+  steps: [
+    { t: 'Kenapa API butuh authentication?', min: 5, lead: 'Siapa pun yang tahu alamatnya bisa menambah buku sesukanya.',
+      body: `<p>Di pertemuan 1, siapa saja boleh mengirim POST. Hari ini setiap request POST diperiksa dulu sebelum diproses.</p>
+${table(['Yang dikirim', 'Sebelum', 'Setelah hari ini'], [['POST tanpa token', '201', '401'], ['POST dengan token palsu', '201', '401'], ['POST dengan token asli', '201', '201'], ['GET daftar buku', '200', '200, tetap terbuka']])}
+<p>Kita tidak membuat sistem login dari nol. Kita memakai Firebase Authentication dari Google, supaya penyimpanan password ditangani layanan yang memang khusus untuk itu.</p>
+${term({ Firebase: 'Layanan Google yang menyediakan login, database, dan penyimpanan file siap pakai.', 'Backend-as-a-Service': 'Layanan backend siap pakai, jadi kita tidak perlu membuat dan merawat semuanya sendiri.' })}`,
+      mentor: '<p>Buka dengan demo: kirim POST tanpa token dari laptopmu, tunjukkan datanya masuk begitu saja.</p>' },
+    { t: 'Cara kerja token', min: 7, lead: 'Token adalah bukti bahwa kamu sudah login. Token dikirim bersama setiap request.',
+      body: `<ol><li>Kamu login dengan email dan password ke Firebase.</li><li>Firebase memberi <strong>token</strong>, yaitu teks panjang yang sulit dipalsukan.</li><li>Setiap mengirim request, kamu menyertakan token itu.</li><li>Server memeriksa keasliannya, tanpa perlu tahu passwordmu.</li></ol>
+<p>Token Firebase berlaku 1 jam. Kalau sudah habis, login lagi.</p>
+${warn('<p>Isi token bisa dibaca siapa saja, tapi tidak bisa diubah tanpa ketahuan. Jangan membagikan token, karena yang memegangnya dianggap sebagai kamu.</p>')}
+${term({ Authentication: 'Membuktikan siapa kamu.', Authorization: 'Menentukan apa yang boleh kamu lakukan.', Token: 'Bukti login yang dibawa di setiap request.', JWT: 'JSON Web Token, format token yang dipakai Firebase. Isinya tiga bagian yang dipisah titik.' })}`,
+      mentor: '<p>Peserta yang sudah mahir mungkin bertanya soal session. Jawab singkat: session dicatat di server, token dibawa oleh client.</p>' },
+    { t: 'Middleware untuk memeriksa token', min: 6, lead: 'Middleware adalah function yang dijalankan sebelum controller.',
+      body: `${code('Urutan pemeriksaan', "router.post('/', verifyToken, createBook);\n//               1. periksa   2. proses")}
+<p>Express menjalankannya dari kiri ke kanan. <code>verifyToken</code> punya dua kemungkinan:</p><ul><li>memanggil <code>next()</code>, artinya request diteruskan ke controller;</li><li>langsung menjawab 401, sehingga controller tidak pernah dijalankan.</li></ul>
+${quiz('apa yang terjadi kalau middleware lupa memanggil <code>next()</code> dan juga tidak menjawab?', 'Request menggantung. Postman terus menunggu tanpa jawaban.')}`,
+      mentor: '<p>Buka halaman awal website, lalu tekan Kirim tanpa token. Tunjukkan bahwa request berhenti di verifyToken dan tidak sampai ke controller.</p>' },
+    { t: 'Buat project Firebase', min: 7, lead: 'Pakai akun Gmail pribadi. Tidak perlu kartu pembayaran.',
+      body: `${check('p2proj', ['Buka <a href="https://console.firebase.google.com">console.firebase.google.com</a> dan masuk', 'Pilih tombol untuk membuat project baru', 'Isi nama, misalnya <code>gdgoc-bookshelf</code>', 'Kalau ditawari Google Analytics, boleh dimatikan', 'Tunggu sampai project siap, lalu lanjut'])}
+${shot('p2-buat-project', 'Halaman awal Firebase Console dan tombol untuk membuat project.')}
+<p>Tulisan tombol di Firebase bisa sedikit berbeda, karena tampilannya sering diperbarui.</p>`,
+      mentor: '<p>Internet kelas sering jadi masalah di langkah ini. Siapkan hotspot cadangan.</p>' },
+    { t: 'Nyalakan login dan buat pengguna', min: 6, lead: 'Kita buat satu akun percobaan.',
+      body: `${check('p2auth', ['Di menu kiri, buka <strong>Security</strong>, lalu <strong>Authentication</strong>', 'Klik <strong>Get started</strong>', 'Di tab <strong>Sign-in method</strong>, pilih <strong>Email/Password</strong>, aktifkan, lalu <strong>Save</strong>', 'Pindah ke tab <strong>Users</strong>, klik <strong>Add user</strong>', 'Isi email <code>mahasiswa@gdgoc.test</code> dan password <code>belajar123</code>'])}
+${shot('p2-auth-menu', 'Menu Security lalu Authentication.')}${shot('p2-email-password', 'Email/Password dalam keadaan aktif.')}${shot('p2-add-user', 'Pengguna percobaan sudah muncul di tab Users.')}
+${ok('<p>Satu pengguna muncul di tab Users, lengkap dengan <strong>User UID</strong>.</p>')}
+${term({ UID: 'Nomor unik milik setiap pengguna, dibuat otomatis oleh Firebase.' })}`,
+      mentor: '<p>Tutorial lama menulis menu "Build". Sekarang letaknya di Security.</p>' },
+    { t: 'Ambil dua kunci', min: 7, lead: 'Satu untuk login di Postman, satu untuk server.',
+      body: `<h3>Web API Key, untuk Postman</h3>${check('p2key1', ['Klik ikon gerigi, pilih <strong>Project settings</strong>', 'Di tab <strong>General</strong>, salin <strong>Web API Key</strong>', 'Simpan sementara di catatan'])}
+<p>Kalau kuncinya belum ada, pastikan Authentication sudah dinyalakan, lalu muat ulang halaman.</p>
+<h3>Service account key, untuk server</h3>${check('p2key2', ['Pindah ke tab <strong>Service accounts</strong>', 'Klik <strong>Generate new private key</strong>, lalu <strong>Generate key</strong>', 'Pindahkan file yang terunduh ke folder <code>bookshelf-api</code>, sejajar dengan <code>package.json</code>', 'Ganti namanya menjadi <code>serviceAccountKey.json</code>'])}
+${shot('p2-service-account', 'Tab Service accounts dan tombol Generate new private key.')}
+${warn('<p><strong>File ini rahasia.</strong> Siapa pun yang memilikinya bisa mengakses project Firebase kamu. Jangan dikirim ke grup, jangan dimasukkan ke GitHub, dan jangan ikut di file zip.</p>')}
+${term({ 'Service account': 'Akun khusus untuk program, bukan untuk manusia. Server memakainya untuk masuk ke Firebase.' })}`,
+      mentor: '<p>Tutup kunci di layar proyektor. Di screenshot, sensor API key, email, dan ID project.</p>' },
+    { t: 'Siapkan project', min: 5, lead: 'Dua library baru dan satu file rahasia.',
+      body: `${code('Terminal', 'npm install firebase-admin@14 dotenv')}<p>Buat file <code>.env</code> di folder utama:</p>${code('.env', FILE('pertemuan-2/.env.example'))}<p>Pastikan <code>.gitignore</code> berisi tiga baris ini:</p>${file('pertemuan-2/.gitignore')}
+${term({ '.env': 'File tempat menyimpan pengaturan dan rahasia di luar kode.', 'Environment variable': 'Nilai pengaturan yang dibaca program saat berjalan, misalnya dari <code>.env</code>.', 'Firebase Admin SDK': 'Library supaya server kita bisa bicara dengan Firebase.' })}`,
+      mentor: '<p>Firebase Admin 14 butuh Node.js 22 atau lebih. Cek lagi <code>node -v</code> kalau ada yang error.</p>' },
+    { t: 'Lengkapi PUT dan DELETE', min: 6, lead: 'Ini jawaban tugas kemarin. Yang sudah mengerjakan bisa membandingkan.',
+      body: `<p>Ganti isi <code>src/controllers/bookController.js</code> dengan file lengkap ini:</p>${fold('pertemuan-2/src/controllers/bookController.js')}<p>Bagian barunya:</p>${part('pertemuan-2/src/controllers/bookController.js', '// PUT /api/books/:id', "message: 'Buku berhasil dihapus' });\n};")}
+<ul><li><code>findIndex</code> mencari posisi buku. Hasil -1 berarti tidak ada.</li><li><code>title ?? oldBook.title</code> berarti: kalau title tidak dikirim, pakai yang lama.</li></ul>`,
+      mentor: '<p>Jangan habiskan waktu di sini. Fokus hari ini adalah verifyToken.</p>' },
+    { t: 'Hubungkan server ke Firebase', min: 5, lead: 'File ini cukup dibuat sekali, lalu dipakai terus sampai pertemuan 4.',
+      body: `${file('pertemuan-2/src/config/firebase.js')}<ul><li><code>cert(serviceAccount)</code> menunjukkan kunci kita ke Firebase.</li><li><code>getAuth(app)</code> mengambil bagian login.</li></ul>`,
+      mentor: '<p>Bagian <code>try...catch getApp()</code> di modul lama dihapus. Nodemon selalu memulai program dari awal, jadi tidak diperlukan.</p>' },
+    { t: 'Tulis middleware verifyToken', min: 12, lead: 'Ini inti hari ini. Ketik pelan-pelan.',
+      body: `<p>Buat file <code>src/middlewares/verifyToken.js</code>:</p>${type('pertemuan-2/src/middlewares/verifyToken.js', '// src/middlewares', 'module.exports = verifyToken;')}
+<h3>Dibaca per bagian</h3><ol><li>Ambil header <code>Authorization</code>. Kalau tidak ada, jawab 401.</li><li>Pisahkan kata Bearer dari tokennya.</li><li>Tanya Firebase apakah token itu asli. Kalau tidak, jawab 401.</li><li>Simpan data pengguna di <code>req.user</code>, lalu panggil <code>next()</code>.</li></ol>
+${fold('pertemuan-2/src/middlewares/verifyToken.js')}
+${term({ Header: 'Informasi tambahan yang dikirim bersama request, misalnya token atau jenis data.', 'Bearer token': 'Cara umum mengirim token: kata Bearer, satu spasi, lalu tokennya.' })}`,
+      mentor: '<p>Kata <code>async</code> dan <code>await</code> cukup dijelaskan sebagai "tunggu jawabannya dulu". Penjelasan lengkap ada di pertemuan 3.</p><p>Kalau ditanya kenapa bukan 403: 401 berarti identitas belum terbukti, 403 berarti identitas jelas tapi tidak diizinkan.</p>' },
+    { t: 'Pasang verifyToken di route', min: 4, lead: 'Cukup satu kata tambahan di route POST.',
+      body: `${file('pertemuan-2/src/routes/bookRoutes.js')}<p>PUT dan DELETE sengaja belum memakai verifyToken. Itu tugasmu nanti.</p>
+${ok('<p>Server menyala tanpa error, dan <code>GET /api/books</code> tetap bisa dibuka seperti biasa.</p>')}`,
+      mentor: '<p>Titik cek kedua. Istirahat setelah semua server menyala.</p>' },
+    { t: 'Login lewat Postman', min: 8, lead: 'Kita minta token langsung ke Firebase.',
+      body: `<p>Buat request <strong>POST</strong> baru. Ganti <code>WEB_API_KEY_KAMU</code> dengan kuncimu.</p>${code('Alamat', LOGIN)}${code('Body, raw, JSON', LOGIN_BODY)}
+${shot('p2-login-postman', 'Hasil login di Postman dengan idToken yang disensor.')}${ok('<p>Status 200 dan ada <code>idToken</code> yang sangat panjang. Salin semuanya, tanpa tanda kutip.</p>')}
+${trouble({ INVALID_LOGIN_CREDENTIALS: '<p>Email atau password tidak sama dengan yang dibuat di Firebase.</p>', 'API key not valid': '<p>Web API Key salah salin. Periksa apakah ada spasi yang ikut.</p>' })}`,
+      mentor: '<p>Jelaskan bahwa di aplikasi sungguhan, langkah ini dikerjakan oleh halaman login.</p>' },
+    { t: 'Uji verifyToken', min: 20, lead: 'Coba semua kemungkinan, termasuk yang harus gagal.',
+      body: `<p>Kirim <code>POST http://localhost:3000/api/books</code> dengan Body ini:</p>${code('Body, raw, JSON', '{\n  "title": "Filosofi Teras",\n  "author": "Henry Manampiring"\n}')}
+<p>Tempat token: tab <strong>Authorization</strong>, pilih <strong>Bearer Token</strong>, lalu tempel.</p>${shot('p2-bearer', 'Tab Authorization dengan pilihan Bearer Token.')}
+${table(['Token', 'Hasil'], [['Tidak ada (No Auth)', '401'], ['Diisi asal: <code>abc</code>', '401'], ['idToken asli', '201']])}${ok('<p>Ketiganya sesuai tabel. Middleware verifyToken sudah bekerja.</p>')}`,
+      mentor: '<p>Yang selesai duluan langsung mengerjakan tugas, atau membantu teman di sebelahnya.</p>' },
+    { t: 'Kalau muncul error', lead: 'Lihat terminal dulu, baru Postman.',
+      body: trouble({ 'Selalu 401 padahal token sudah ditempel': '<p>Pastikan token ada di tab Authorization dengan tipe Bearer Token, bukan di Body. Kalau sudah lebih dari 1 jam, login ulang.</p>', 'Terminal menulis incorrect "aud" (audience) claim': '<p>Web API Key dan <code>serviceAccountKey.json</code> berasal dari dua project berbeda. Ambil keduanya dari project yang sama.</p>', 'Cannot find module ... serviceAccountKey.json': '<p>File kunci belum ada di folder utama, atau namanya berubah menjadi <code>serviceAccountKey.json.json</code>.</p>', 'Cannot find module ../../undefined': '<p>File <code>.env</code> belum ada, atau isinya salah ketik.</p>', 'Perubahan di .env tidak berpengaruh': '<p>Nodemon tidak memantau <code>.env</code>. Ketik <code>rs</code> di terminal lalu Enter.</p>', 'Tidak bisa membuat service account key': '<p>Biasanya karena akun kampus atau kantor yang dibatasi. Ulangi dengan Gmail pribadi.</p>' }),
+      mentor: '<p>Error audience paling membingungkan peserta. Tanyakan dulu: "Kamu punya berapa project Firebase?"</p>' },
+    { t: 'Rangkuman dan tugas', min: 10, lead: 'Server sekarang tahu siapa yang mengirim request.',
+      body: `${check('p2done', ['Aku bisa menjelaskan apa itu token dan kapan dikirim', 'Aku tahu kapan middleware memanggil <code>next()</code>', 'File kunciku tidak muncul saat menjalankan <code>git status</code>'])}
+<h3>Tugas di rumah</h3><p>Pasang <code>verifyToken</code> pada PUT, DELETE, dan <code>GET /:id</code>. Uji tanpa token, hasilnya harus 401.</p>
+<h3>Tantangan untuk yang sudah mahir</h3><p>Buat <code>GET /api/profile</code> yang mengembalikan uid dan email dari <code>req.user</code>.</p>`,
+      mentor: '<p>Jawaban tugas ada di langkah 6 pertemuan 3.</p>' },
+  ],
+},
+{
+  tab: '3. Database', title: 'Database dengan Firestore',
+  goal: 'Menyimpan data buku secara permanen di Cloud Firestore.',
+  topics: ['Collection, document, dan field', 'async, await, dan try...catch', 'CRUD ke Firestore', 'Mencatat pembuat data dengan uid'],
+  result: 'Data buku tetap ada setelah server dimatikan.',
+  steps: [
+    { t: 'Kenapa butuh database?', min: 5, lead: 'Buktikan sendiri sebelum memperbaikinya.',
+      body: `${check('p3lost', ['Tambah satu buku lewat Postman', 'Buka <code>GET /api/books</code>, bukunya ada', 'Tekan Ctrl+C di terminal, lalu <code>npm run dev</code> lagi', 'Buka lagi <code>GET /api/books</code>'])}
+<p>Bukunya hilang, karena array disimpan di memori (RAM) dan terhapus saat server berhenti. Database menyimpan data secara permanen, terpisah dari program server.</p>
+${term({ Database: 'Tempat menyimpan data secara permanen, terpisah dari program.', RAM: 'Memori kerja laptop. Isinya hilang saat program berhenti.' })}`,
+      mentor: '<p>Biarkan peserta melihat datanya hilang sendiri. Setelah itu mereka tahu kenapa butuh database.</p>' },
+    { t: 'Struktur data di Firestore', min: 7, lead: 'Firestore menyimpan data dalam collection. Setiap collection berisi document, dan setiap document berisi field.',
+      body: `${code('Bentuk data kita', 'books                      collection, kumpulan data\n  Xk2mP9aQ7wLd             document, satu buku\n    title: "Clean Code"    field, satu nilai\n    year: 2008\n  pQ7zL2nBv4Ft\n    title: "Atomic Habits"')}
+${table(['Database SQL', 'Firestore (NoSQL)'], [['Table', 'Collection'], ['Row', 'Document'], ['Column', 'Field'], ['Semua baris punya kolom yang sama', 'Setiap document boleh berbeda isinya']])}
+${term({ Firestore: 'Database milik Firebase yang menyimpan data dalam bentuk collection dan document.', Collection: 'Kumpulan document sejenis, misalnya <code>books</code>.', Document: 'Satu data, misalnya satu buku. Punya id berupa teks acak.', NoSQL: 'Kelompok database yang tidak memakai tabel dengan kolom tetap.' })}`,
+      mentor: '<p>Kalau ada yang bertanya mana yang lebih baik, SQL atau NoSQL: keduanya bagus, tergantung datanya. Tidak perlu berdebat panjang.</p>' },
+    { t: 'async dan await', min: 8, lead: 'Database ada di internet, jadi jawabannya perlu ditunggu.',
+      body: `<p>Mengambil data dari internet butuh waktu. Tanpa <code>await</code>, baris berikutnya langsung dijalankan sebelum datanya datang. Contoh ini meniru database yang menjawab setelah 2 detik.</p>${code('Coba di file coba.js', "const ambilData = () => {\n  return new Promise((selesai) => setTimeout(() => selesai('Clean Code'), 2000));\n};\n\nconst main = async () => {\n  console.log('Meminta data');\n  const hasil = await ambilData(); // tunggu 2 detik\n  console.log('Hasil:', hasil);\n};\n\nmain();")}
+${quiz('apa yang tercetak kalau kata <code>await</code> dihapus?', 'Tercetak <code>Hasil: Promise { &lt;pending&gt; }</code>. Artinya prosesnya belum selesai, jadi datanya belum ada.')}
+<h3>Menangani kegagalan</h3><p>Internet bisa putus kapan saja. Karena itu setiap urusan dengan database dibungkus <code>try</code> dan <code>catch</code>: coba lakukan, dan kalau gagal, jawab 500.</p>
+${term({ Promise: 'Object yang mewakili hasil yang belum tersedia sekarang, tapi akan ada nanti.', async: 'Menandai function yang di dalamnya ada proses menunggu.', await: 'Menunggu sampai hasilnya datang.', 'try...catch': 'Coba jalankan kode. Kalau gagal, pindah ke bagian catch.' })}`,
+      mentor: '<p>Ini bagian tersulit hari ini. Jalankan dua kali, dengan dan tanpa <code>await</code>, lalu bandingkan hasilnya.</p>' },
+    { t: 'Buat database', min: 7, lead: 'Pakai project yang sama dengan pertemuan 2.',
+      body: `${check('p3db', ['Buka project yang sama di Firebase Console', 'Di menu kiri, buka <strong>Databases &amp; Storage</strong>, lalu <strong>Firestore</strong>', 'Klik <strong>Create database</strong>. Kalau ada pilihan edisi, pilih <strong>Standard</strong>', 'Pilih lokasi <code>asia-southeast2 (Jakarta)</code>', 'Pilih <strong>production mode</strong>, lalu <strong>Create</strong>'])}
+${shot('p3-firestore-menu', 'Menu Databases & Storage lalu Firestore.')}${shot('p3-create-db', 'Pilihan lokasi dan production mode.')}
+<p>Production mode menutup akses langsung dari luar. Server kita tetap bisa masuk karena punya service account key.</p>
+${warn('<p>Lokasi database tidak bisa diganti setelah dibuat. Periksa dulu sebelum menekan Create.</p>')}`,
+      mentor: '<p>Kesalahan paling sering: membuat project baru. Minta semua orang mengecek nama project di kiri atas.</p>' },
+    { t: 'Tambahkan database di firebase.js', min: 4, lead: 'Hanya tiga bagian yang berubah. Tidak ada library baru.',
+      body: `${file('pertemuan-3/src/config/firebase.js')}`,
+      mentor: '<p>Tunjuk tiga perubahannya: baris <code>require</code>, baris <code>getFirestore</code>, dan <code>module.exports</code>.</p>' },
+    { t: 'Periksa route', min: 3, lead: 'Ini jawaban tugas pertemuan 2.',
+      body: `${file('pertemuan-3/src/routes/bookRoutes.js')}<p>Hanya daftar buku yang terbuka untuk umum.</p>`,
+      mentor: '<p>Yang belum mengerjakan tugas tinggal menyalin.</p>' },
+    { t: 'Ambil data dari Firestore', min: 10, lead: 'Isi controller diganti total. Alamat API-nya tetap sama.',
+      body: `<p>Kosongkan <code>src/controllers/bookController.js</code>, lalu ketik bagian pertama ini:</p>${type('pertemuan-3/src/controllers/bookController.js', '// src/controllers', '\n};\n')}
+<ul><li><code>booksCollection.get()</code> mengambil semua document.</li><li><code>snapshot.docs.map(...)</code> mengubah setiap document menjadi object biasa.</li><li><code>...doc.data()</code> menyalin semua field document ke object itu.</li></ul>
+<p>Lalu salin untuk satu buku:</p>${part('pertemuan-3/src/controllers/bookController.js', '// GET /api/books/:id', '\n};\n')}
+${term({ 'Spread (...)': 'Tiga titik untuk menyalin isi sebuah object ke object lain.', Snapshot: 'Hasil pembacaan data dari Firestore pada saat diminta.' })}`,
+      mentor: '<p>Nodemon akan menampilkan error selama file belum lengkap. Beri tahu peserta bahwa itu wajar.</p>' },
+    { t: 'Simpan data ke Firestore', min: 8, lead: 'Di sinilah hasil pertemuan 2 terpakai.',
+      body: `${part('pertemuan-3/src/controllers/bookController.js', '// POST /api/books', "'Gagal menyimpan data buku' });\n  }\n};")}
+<ul><li><code>createdBy: req.user.uid</code> mencatat siapa yang menambah buku. Nilainya diambil dari token, jadi tidak bisa dikarang.</li><li><code>.add()</code> menyimpan document dan membuat id otomatis.</li></ul>
+${quiz('kenapa pemilik buku tidak diambil dari <code>req.body</code>?', 'Isi body bisa ditulis apa saja oleh pengirim. Token sudah diperiksa keasliannya oleh Firebase.')}`,
+      mentor: '<p>Tekankan sambungannya: verifyToken mengisi <code>req.user</code>, lalu controller memakainya.</p>' },
+    { t: 'Ubah dan hapus', min: 7, lead: 'Polanya sama: cari dulu, kalau tidak ada jawab 404, baru kerjakan.',
+      body: `<p>Salin file lengkap ini, supaya semua orang punya versi yang sama:</p>${file('pertemuan-3/src/controllers/bookController.js')}
+<p>File <code>src/data/books.js</code> sudah tidak dipakai dan boleh dihapus.</p>${ok('<p>Buka <code>http://localhost:3000/api/books</code>. Hasilnya <code>"total": 0</code>. Itu benar, karena databasenya memang masih kosong.</p>')}`,
+      mentor: '<p>Titik cek. Pastikan semua orang melihat total 0, bukan 500, sebelum istirahat.</p>' },
+    { t: 'Uji di Postman', min: 25, lead: 'Login dulu, karena token lama pasti sudah habis.',
+      body: `<details><summary>Lupa cara login?</summary>${code('Alamat POST', LOGIN)}<br>${code('Body', LOGIN_BODY)}</details>
+${code('Body untuk menambah buku', '{\n  "title": "Clean Code",\n  "author": "Robert C. Martin",\n  "year": 2008,\n  "isFinished": true\n}')}
+${table(['Coba ini', 'Token', 'Hasil'], [['POST <code>/api/books</code>', 'tidak ada', '401'], ['POST <code>/api/books</code>', 'ada', '201, salin id-nya'], ['GET <code>/api/books</code>', 'tidak perlu', '200'], ['GET <code>/api/books/ID</code>', 'ada', '200'], ['PUT <code>/api/books/ID</code> isi <code>{"year": 2009}</code>', 'ada', '200'], ['DELETE <code>/api/books/ID</code>', 'ada', '200, lalu 404 kalau diulang']])}
+${ok('<p>Tambah satu buku, matikan server, nyalakan lagi. Bukunya masih ada. Lihat juga di Firebase Console, collection <code>books</code> muncul sendiri.</p>')}${shot('p3-data-firestore', 'Collection books berisi satu document di Firebase Console.')}`,
+      mentor: '<p>Tampilkan Firebase Console di proyektor saat data pertama masuk.</p>' },
+    { t: 'Kalau muncul error', lead: 'Error 500 berarti request sudah melewati verifyToken, tapi gagal saat mengakses database.',
+      body: trouble({ '5 NOT_FOUND di terminal': '<p>Database belum dibuat, atau <code>serviceAccountKey.json</code> berasal dari project lain. Cocokkan <code>project_id</code> di file itu dengan Project settings.</p>', '7 PERMISSION_DENIED': '<p>Layanan Firestore belum aktif di project itu. Buka tautan yang ada di pesan error, aktifkan, lalu tunggu beberapa menit.</p>', "Cannot read properties of undefined (reading 'collection')": '<p>Lupa kurung kurawal. Tulis <code>const { adminDb } = require(...)</code>, dan pastikan <code>adminDb</code> ada di <code>module.exports</code> pada firebase.js.</p>', "Cannot read properties of undefined (reading 'map')": '<p>Lupa <code>await</code> sebelum <code>booksCollection.get()</code>.</p>', 'Postman bilang 201 tapi datanya tidak ada': '<p>Lupa <code>await</code> sebelum <code>.add()</code>. Server sudah menjawab sebelum data tersimpan.</p>' }),
+      mentor: '<p>Kalau bingung, tanyakan: "401 atau 500?" Jawabannya langsung menunjukkan bagian mana yang bermasalah.</p>' },
+    { t: 'Rangkuman dan tugas', min: 10, lead: 'Datamu sekarang tersimpan di cloud, lengkap dengan pemiliknya.',
+      body: `${check('p3done', ['Aku bisa menjelaskan collection dan document', 'Aku tahu kenapa butuh <code>await</code>', 'Bukuku tetap ada setelah server dimatikan'])}
+<h3>Tugas di rumah</h3><p>Sekarang siapa pun yang login bisa menghapus buku orang lain. Tutup celah itu: kalau <code>createdBy</code> tidak sama dengan <code>req.user.uid</code>, jawab 403.</p>
+<details><summary>Petunjuk</summary><p>Letakkan pemeriksaannya setelah cek 404 di <code>updateBook</code> dan <code>deleteBook</code>. Isi document bisa diambil lewat <code>doc.data().createdBy</code>.</p></details>
+<h3>Tantangan untuk yang sudah mahir</h3><p>Buat endpoint yang hanya menampilkan buku milik pengguna yang sedang login. Cari tahu tentang <code>.where()</code>.</p>`,
+      mentor: '<p>Di sini 403 tepat, karena servernya sudah tahu siapa penggunanya, hanya saja ia tidak diizinkan.</p>' },
+  ],
+},
+{
+  tab: '4. Object Storage', title: 'Upload file dan Object Storage',
+  goal: 'Menerima file gambar, memeriksanya, lalu menyimpan alamatnya di database.',
+  topics: ['Format multipart/form-data', 'Menerima file dengan Multer', 'Memeriksa tipe dan ukuran file', 'Object storage dengan Firebase Storage'],
+  result: 'Data buku yang dilengkapi gambar sampul.',
+  steps: [
+    { t: 'Cara menyimpan gambar', min: 5, lead: 'Gambar disimpan sebagai file. Database cukup menyimpan alamatnya.',
+      body: `<p>File berukuran besar disimpan di tempat khusus file. Database menyimpan URL-nya, sehingga aplikasi tahu gambar mana yang harus ditampilkan.</p>
+${table(['Yang disimpan', 'Tempatnya'], [['Judul, penulis, tahun', 'Firestore'], ['Gambar sampul', 'Tempat penyimpanan file'], ['Alamat gambar', 'Firestore, di field <code>coverUrl</code>']])}
+<p>Hari ini gambar kita simpan di folder <code>uploads</code> di laptop, jadi tidak ada yang butuh kartu pembayaran. Di akhir sesi, pengajar menunjukkan versi cloud-nya.</p>
+${quiz('kenapa gambar tidak dimasukkan saja ke Firestore?', 'Satu document Firestore maksimal sekitar 1 MB, sedangkan satu foto HP bisa beberapa MB.')}
+${term({ 'Object storage': 'Layanan cloud khusus untuk menyimpan file, misalnya Cloud Storage for Firebase.' })}`,
+      mentor: '<p>Firebase Storage sekarang wajib memakai paket Blaze, yang butuh kartu. Karena itu versi peserta memakai folder lokal. Kodenya hanya berbeda satu file.</p>' },
+    { t: 'Perbedaan JSON dan form-data', min: 8, lead: 'JSON hanya bisa membawa teks. Untuk mengirim file, kita butuh format lain.',
+      body: `${table(['', 'JSON', 'form-data'], [['Bisa membawa file', 'Tidak', 'Ya'], ['Dibaca oleh', '<code>express.json()</code>', 'Multer'], ['Teksnya masuk ke', '<code>req.body</code>', '<code>req.body</code>'], ['Filenya masuk ke', 'tidak ada', '<code>req.file</code>'], ['Angka 2008 menjadi', 'angka', 'teks "2008"']])}
+${quiz('di JavaScript, apakah teks <code>"false"</code> dianggap benar atau salah?', 'Dianggap benar, karena teksnya tidak kosong. Jadi <code>"false"</code> dari form-data harus diubah dulu menjadi <code>false</code> yang sebenarnya.')}
+${term({ 'multipart/form-data': 'Format kiriman yang bisa berisi teks dan file sekaligus.', Multer: 'Library Express untuk menerima file.' })}`,
+      mentor: '<p>Baris terakhir tabel adalah jebakan terbesar hari ini. Sebutkan dua kali.</p>' },
+    { t: 'Pasang Multer', min: 5, lead: 'Satu library, dua perubahan kecil.',
+      body: `${code('Terminal', 'npm install multer')}<p>Tambahkan satu baris di <code>src/app.js</code>, supaya gambar bisa dibuka lewat browser:</p>${file('pertemuan-4/src/app.js')}<p>Tambahkan <code>uploads/</code> ke <code>.gitignore</code>:</p>${file('pertemuan-4/.gitignore')}
+${term({ 'Static file': 'File yang dikirim apa adanya tanpa diolah server, misalnya gambar.' })}`,
+      mentor: '<p>Pastikan semua orang membawa satu gambar JPG atau PNG di bawah 2 MB, dan satu yang lebih besar untuk uji gagal.</p>' },
+    { t: 'Middleware untuk menerima file', min: 10, lead: 'Middleware ini menolak file yang terlalu besar atau bukan gambar.',
+      body: `<p>Buat <code>src/middlewares/upload.js</code>. Ketik bagian aturannya sendiri:</p>${type('pertemuan-4/src/middlewares/upload.js', '// src/middlewares', '\n});')}<p>Lalu salin file lengkapnya untuk bagian pesan error:</p>${file('pertemuan-4/src/middlewares/upload.js')}
+<ul><li><code>2 * 1024 * 1024</code> adalah 2 MB dalam satuan byte.</li><li><code>cb(null, true)</code> berarti terima. <code>cb(new Error(...))</code> berarti tolak.</li></ul>
+${term({ Callback: 'Function yang kita berikan untuk dipanggil nanti, di sini bernama <code>cb</code>.', Mimetype: 'Penanda jenis file, misalnya <code>image/png</code>.', Buffer: 'Isi file yang sedang ditahan di memori.' })}`,
+      mentor: '<p>Untuk yang mahir: mimetype berasal dari pengirim dan bisa dipalsukan. Di aplikasi sungguhan, isi filenya juga diperiksa.</p>' },
+    { t: 'Simpan gambarnya', min: 8, lead: 'File ini menerima gambar dan mengembalikan alamatnya.',
+      body: `${file('pertemuan-4/src/services/storageService.js')}<p>Kita membuat nama file sendiri dari kode acak. Nama asli dari pengguna tidak dipakai, karena bisa bentrok atau disalahgunakan.</p>
+${term({ Service: 'Bagian yang mengerjakan urusan teknis, supaya controller tetap ringkas.', UUID: 'Kode acak panjang yang hampir mustahil sama dengan kode lain.' })}`,
+      mentor: '<p>Tekankan: controller tidak peduli gambar disimpan di mana. Itu yang membuat demo cloud nanti mudah.</p>' },
+    { t: 'Ubah createBook', min: 10, lead: 'Periksa dulu, baru simpan gambar.',
+      body: `<p>Tambahkan baris ini di atas <code>bookController.js</code>, di bawah baris <code>adminDb</code>:</p>${part('pertemuan-4/src/controllers/bookController.js', "const { uploadImage }", '// BARU')}
+<p>Lalu ganti seluruh function <code>createBook</code>:</p>${part('pertemuan-4/src/controllers/bookController.js', '// POST /api/books', "'Gagal menyimpan data buku' });\n  }\n};")}
+${quiz('kenapa pemeriksaan judul ditaruh sebelum menyimpan gambar?', 'Kalau gambarnya disimpan dulu lalu judulnya ternyata kosong, kita punya gambar tanpa buku.')}${fold('pertemuan-4/src/controllers/bookController.js')}`,
+      mentor: '<p>Bandingkan dengan versi pertemuan 3. Semua yang baru diberi tanda BARU.</p>' },
+    { t: 'Pasang upload di route POST', min: 4, lead: 'Urutannya: verifyToken, uploadCover, lalu createBook.',
+      body: `${file('pertemuan-4/src/routes/bookRoutes.js')}${quiz('kenapa <code>verifyToken</code> harus sebelum <code>uploadCover</code>?', 'Supaya orang tanpa token tidak bisa membuat server menampung file mereka.')}${ok('<p>Server menyala, dan <code>GET /api/books</code> masih menampilkan buku lama.</p>')}`,
+      mentor: '<p>Titik cek, lalu istirahat.</p>' },
+    { t: 'Uji upload', min: 25, lead: 'Kali ini Body memakai form-data, bukan raw.',
+      body: `${check('p4up', ['Login ulang dan pasang token baru di tab Authorization', 'POST ke <code>http://localhost:3000/api/books</code>', 'Di tab <strong>Body</strong>, pilih <strong>form-data</strong>', 'Isi <code>title</code>, <code>author</code>, dan <code>year</code>', 'Tambah baris <code>cover</code>, ubah tipenya dari <strong>Text</strong> menjadi <strong>File</strong>, lalu pilih gambar', 'Di tab <strong>Headers</strong>, hapus <code>Content-Type</code> kalau pernah kamu tulis sendiri', 'Tekan <strong>Send</strong>'])}${shot('p4-form-data', 'Tab form-data dengan baris cover bertipe File.')}
+${ok('<p><code>201 Created</code> dan ada <code>coverUrl</code>. Buka alamat itu di browser, gambarmu muncul.</p>')}<h3>Sekarang coba yang harus gagal</h3>
+${table(['Coba ini', 'Hasil'], [['Kirim file .txt sebagai cover', '400'], ['Kirim gambar lebih dari 2 MB', '413'], ['Ganti nama <code>cover</code> menjadi <code>image</code>', '400'], ['Isi <code>year</code> dengan "dua ribu"', '400'], ['Kirim tanpa token', '401']])}`,
+      mentor: '<p>Pilihan Text ke File agak tersembunyi. Arahkan kursor ke kolom KEY, lalu tunjukkan di proyektor.</p>' },
+    { t: 'Object storage dengan Firebase Storage', min: 12, lead: 'Cukup lihat demo pengajar. Bagian ini tidak wajib dicoba.',
+      body: `<p>Folder di laptop cocok untuk belajar. Saat aplikasi dipasang di internet, isi folder server bisa hilang ketika server diganti. Karena itu aplikasi sungguhan memakai penyimpanan cloud.</p>${file('pertemuan-4/src/services/storageService.firebase.js')}
+<p>Yang berubah di controller hanya satu baris:</p>${code('bookController.js', "const { uploadImage } = require('../services/storageService.firebase');")}
+${warn('<p>Cloud Storage for Firebase membutuhkan paket <strong>Blaze</strong> dan kartu pembayaran. Ada batas gratis, tapi pemakaian di atasnya ditagih. Jangan mendaftar hanya untuk mengikuti kelas ini.</p>')}`,
+      mentor: `<p>Siapkan dari rumah dengan project milikmu sendiri:</p><ol><li>Upgrade project ke Blaze dan pasang budget alert. Alert hanya memberi tahu, tidak menghentikan tagihan.</li><li>Buka Databases &amp; Storage, lalu Storage. Pilih lokasi US-CENTRAL1, US-EAST1, atau US-WEST1 supaya masuk kuota gratis.</li><li>Tambahkan <code>FIREBASE_STORAGE_BUCKET=nama-project-kamu.firebasestorage.app</code> di <code>.env</code>, tanpa <code>gs://</code>.</li><li>Uji sekali sebelum hari-H.</li></ol><p>Tidak punya kartu? Cukup jelaskan kodenya, tanpa demo.</p>` },
+    { t: 'Kalau muncul error', lead: 'Hampir semuanya berasal dari pengaturan Postman.',
+      body: trouble({ 'Field "cover" harus bertipe File': '<p>Tipe baris <code>cover</code> masih Text. Ubah ke File, lalu pilih gambarnya lagi.</p>', 'Nama field harus "cover"': '<p>Nama di kolom KEY harus persis <code>cover</code>, huruf kecil semua dan tanpa spasi.</p>', 'Multipart: Boundary not found': '<p>Kamu menulis header <code>Content-Type</code> sendiri. Hapus, karena Postman mengisinya otomatis untuk form-data.</p>', 'Selalu diminta mengisi title': '<p>Body masih raw, atau nama kolomnya salah ketik. Pastikan memilih form-data.</p>', 'coverUrl tidak bisa dibuka': '<p>Pastikan baris <code>express.static</code> sudah ada di <code>app.js</code> dan server masih menyala.</p>' }),
+      mentor: '<p>Minta peserta menunjukkan tab Body dulu sebelum melihat kodenya.</p>' },
+    { t: 'Selesai, lalu apa?', min: 15, lead: 'Kamu sudah membuat backend dengan API, login, database, dan upload file.',
+      body: `${check('p4done', ['Aku bisa menjelaskan alur satu request dari Postman sampai database', 'Aku bisa mengunggah gambar dan membukanya di browser', 'Aku tahu kenapa gambar dan teks disimpan terpisah'])}
+<h3>Tugas terakhir</h3><p>Saat buku dihapus, gambarnya masih tertinggal di folder <code>uploads</code>. Hapus juga gambarnya.</p>
+<details><summary>Petunjuk</summary><p>Ambil <code>coverUrl</code> sebelum document dihapus. Nama filenya adalah bagian setelah garis miring terakhir. Untuk menghapus file, pakai <code>fs.unlink</code>.</p></details>
+<h3>Ide project berikutnya</h3><ul><li>Ganti buku dengan temamu sendiri: resep, film, atau inventaris organisasi.</li><li>Buat tampilan web sederhana yang memanggil API ini.</li><li>Pasang API di internet supaya bisa dibuka temanmu.</li></ul>`,
+      mentor: '<p>Tutup dengan demo 3 sampai 4 peserta. Beri waktu masing-masing dua menit untuk menunjukkan bukunya.</p>' },
+  ],
+},
+];
+
+</script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const store = {
+  get(k) { try { return localStorage.getItem('gdgoc-' + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('gdgoc-' + k, v); } catch {} },
+};
+const root = document.documentElement;
+let mentorOn = store.get('mentor') === '1';
+let bigOn = store.get('big') === '1';
+
+$('#list').innerHTML = MEETINGS.map((m, i) => `<a class="p${i + 1}" href="#p${i + 1}-1"><header><span>Pertemuan ${i + 1}</span><h3>${m.title}</h3></header><div><p>${m.goal}</p><ul>${m.topics.map((x) => `<li>${x}</li>`).join('')}</ul><p><strong>Hasil:</strong> ${m.result}</p></div></a>`).join('');
+
+function slideHtml(m, n) {
+  const s = MEETINGS[m - 1].steps[n - 1];
+  const min = s.min ? `<b>Sekitar ${s.min} menit</b>` : '';
+  const note = mentorOn && s.mentor ? `<div class="box note">${min}${s.mentor}</div>` : '';
+  return `<article class="slide"><header><h1>${s.t}</h1>${s.lead ? `<p>${s.lead}</p>` : ''}</header><div class="in">${note}${s.body}</div></article>`;
+}
+
+function kamusHtml() {
+  const all = {};
+  MEETINGS.forEach((m) => m.steps.forEach((s) => {
+    const d = document.createElement('div');
+    d.innerHTML = s.body;
+    d.querySelectorAll('dl.term dt').forEach((t) => { all[t.textContent] ??= t.nextElementSibling.innerHTML; });
+  }));
+  const names = Object.keys(all).sort((a, b) => a.localeCompare(b, 'id'));
+  return `<article class="slide"><header><h1>Kamus istilah</h1><p>Semua istilah IT dari empat pertemuan, diurutkan dari A.</p></header><div class="in"><dl class="term">${names.map((k) => `<dt>${esc(k)}</dt><dd>${all[k]}</dd>`).join('')}</dl></div></article>`;
+}
+
+function show() {
+  const h = location.hash.slice(1);
+  const hit = /^p([1-4])-(\d+|semua)$/.exec(h);
+  const m = hit ? +hit[1] : 0;
+  const all = hit && hit[2] === 'semua';
+  const steps = m ? MEETINGS[m - 1].steps : [];
+  const n = m && !all ? Math.min(Math.max(+hit[2], 1), steps.length) : 0;
+  $('#tabs').innerHTML = MEETINGS.map((x, i) => `<a class="p${i + 1}" href="#p${i + 1}-1"${m === i + 1 ? ' aria-current="true"' : ''}>${x.tab}</a>`).join('');
+  $('#home').hidden = !!(m || h === 'kamus');
+  $('#view').hidden = !(m || h === 'kamus');
+  $('#view').className = 'wrap p' + (m || 1);
+  if (h === 'kamus') { $('#steps').innerHTML = '<a href="#awal"><i></i><span>Kembali ke awal</span></a>'; $('#slides').innerHTML = kamusHtml(); }
+  if (m) {
+    $('#steps').innerHTML = steps.map((s, i) => `<a href="#p${m}-${i + 1}" title="${s.t}"${n === i + 1 ? ' aria-current="step"' : ''}><i>${i + 1}</i><span>${s.t}</span></a>`).join('') + `<a href="#p${m}-semua"${all ? ' aria-current="step"' : ''}><i>…</i><span>Tampilkan semua, untuk dicetak</span></a>`;
+    if (all) $('#slides').innerHTML = steps.map((s, i) => slideHtml(m, i + 1)).join('');
+    else {
+      const prev = n > 1 ? `<a class="btn" id="prev" href="#p${m}-${n - 1}">Sebelumnya</a>` : '<a class="btn" id="prev" href="#awal">Ke awal</a>';
+      const next = n < steps.length ? `<a class="btn next" id="next" href="#p${m}-${n + 1}">Lanjut</a>` : m < 4 ? `<a class="btn next" id="next" href="#p${m + 1}-1">Ke pertemuan ${m + 1}</a>` : '<a class="btn next" id="next" href="#awal">Selesai</a>';
+      $('#slides').innerHTML = slideHtml(m, n) + `<nav class="nav">${prev}<span>${n} dari ${steps.length}</span>${next}</nav>`;
+    }
+    $('#steps [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  wire();
+  scrollTo(0, 0);
+}
+
+function wire() {
+  document.querySelectorAll('#slides .check input, #slides .inst input').forEach((c) => {
+    c.checked = store.get('c-' + c.id) === '1';
+    c.onchange = () => {
+      store.set('c-' + c.id, c.checked ? '1' : '0');
+      if (c.checked && c.closest('.inst')) { openHow(c.id, false); c.closest('li').classList.remove('miss'); }
+    };
+  });
+  document.querySelectorAll('#slides figure[data-img]').forEach((f) => {
+    const img = new Image();
+    const slot = () => {
+      f.hidden = !mentorOn;
+      f.innerHTML = `<div class="slot"><b>Tempat screenshot.</b> ${f.dataset.cap}<br>Simpan sebagai <code>img/${f.dataset.img}.png</code> di samping index.html.</div>`;
+    };
+    img.onload = () => { f.replaceChildren(img, Object.assign(document.createElement('figcaption'), { textContent: f.dataset.cap })); };
+    img.onerror = slot;
+    img.alt = f.dataset.cap;
+    slot();
+    img.src = `img/${f.dataset.img}.png`;
+  });
+  if ($('#sgo')) wireSim();
+}
+
+// Tombol "Belum install?" dan "Cek kelengkapan"
+function openHow(id, open) {
+  $(`#${id}-cara`).hidden = !open;
+  const b = $(`[data-inst="${id}"]`);
+  b.setAttribute('aria-expanded', open);
+  b.textContent = open ? 'Tutup' : 'Belum install?';
+}
+document.addEventListener('click', (e) => {
+  const one = e.target.closest('[data-inst]');
+  if (one) openHow(one.dataset.inst, one.getAttribute('aria-expanded') !== 'true');
+  const cek = e.target.closest('[data-cek]');
+  if (!cek) return;
+  const boxes = [...document.querySelectorAll(`input[id^="${cek.dataset.cek}-"]`)];
+  const missing = boxes.filter((c) => !c.checked);
+  boxes.forEach((c) => { openHow(c.id, !c.checked); c.closest('li').classList.toggle('miss', !c.checked); });
+  $(`#${cek.dataset.cek}-hasil`).textContent = missing.length
+    ? `Belum dicentang: ${missing.map((c) => c.nextElementSibling.textContent.split(',')[0]).join(', ')}. Ikuti langkah pemasangannya di atas.`
+    : 'Semua sudah dicentang. Lanjutkan dengan perintah di bawah.';
+});
+
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('.copy');
+  if (!b) return;
+  const text = b.closest('.code').querySelector('pre').textContent;
+  try { await navigator.clipboard.writeText(text); b.textContent = 'Tersalin'; }
+  catch {
+    const r = document.createRange(); r.selectNodeContents(b.closest('.code').querySelector('pre'));
+    getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Tekan Ctrl+C';
+  }
+  setTimeout(() => { b.textContent = 'Salin'; }, 1800);
+});
+
+addEventListener('keydown', (e) => {
+  if (e.target.closest('input,textarea,select,pre') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'ArrowRight') $('#next')?.click();
+  if (e.key === 'ArrowLeft') $('#prev')?.click();
+});
+
+function flags() {
+  root.classList.toggle('big', bigOn);
+  $('#big').setAttribute('aria-pressed', bigOn);
+  $('#mentor').setAttribute('aria-pressed', mentorOn);
+}
+$('#big').onclick = () => { bigOn = !bigOn; store.set('big', bigOn ? '1' : '0'); flags(); };
+$('#mentor').onclick = () => { mentorOn = !mentorOn; store.set('mentor', mentorOn ? '1' : '0'); flags(); show(); };
+
+// Simulasi alur request di halaman awal
+const TRIP_MS = 5000; // lama setiap langkah, 1000 = 1 detik
+let tripTimer = [];
+function trip(withToken) {
+  tripTimer.forEach(clearTimeout); tripTimer = [];
+  const st = [...document.querySelectorAll('.st')];
+  st.forEach((s) => s.classList.remove('on', 'stop'));
+  const say = withToken
+    ? ['Postman mengirim data buku, gambar sampul, dan token ke server.',
+      'verifyToken memeriksa token. Token valid, jadi request diteruskan.',
+      'Controller memeriksa isi data. Judul dan penulis sudah diisi.',
+      'Gambar disimpan di penyimpanan file, lalu menghasilkan URL.',
+      'Data buku dan URL gambar disimpan di Firestore. Server menjawab 201 Created.']
+    : ['Postman mengirim data buku ke server tanpa token.',
+      'verifyToken tidak menemukan token. Server menjawab 401 Unauthorized dan request berhenti di sini.'];
+  say.forEach((t, i) => tripTimer.push(setTimeout(() => {
+    st.forEach((s) => s.classList.remove('on', 'stop'));
+    st[i].classList.add(!withToken && i === 1 ? 'stop' : 'on');
+    $('#tripmsg').textContent = `Langkah ${i + 1} dari ${say.length}. ${t}`;
+  }, i * TRIP_MS)));
+}
+$('#sendok').onclick = () => trip(true);
+$('#sendno').onclick = () => trip(false);
+
+// API tiruan untuk pertemuan 1. Berjalan di browser, bukan server sungguhan.
+let simBooks = [{ id: 1, title: 'Clean Code', author: 'Robert C. Martin' }, { id: 2, title: 'Atomic Habits', author: 'James Clear' }];
+function simCall(method, url, body) {
+  const [path, q] = url.trim().split('?');
+  if (path === '/api/books' && method === 'GET') {
+    const t = (new URLSearchParams(q).get('title') || '').toLowerCase();
+    const data = simBooks.filter((b) => b.title.toLowerCase().includes(t));
+    return [200, 'OK', { status: 'success', total: data.length, data }];
+  }
+  if (path === '/api/books' && method === 'POST') {
+    let d; try { d = JSON.parse(body); } catch { return [400, 'Bad Request', { status: 'fail', message: 'Tulisan JSON-nya belum benar' }]; }
+    if (!d?.title) return [400, 'Bad Request', { status: 'fail', message: 'Properti "title" wajib diisi' }];
+    if (!d.author) return [400, 'Bad Request', { status: 'fail', message: 'Properti "author" wajib diisi' }];
+    const n = { id: simBooks.length + 1, title: String(d.title), author: String(d.author) };
+    simBooks.push(n);
+    return [201, 'Created', { status: 'success', data: n }];
+  }
+  const one = /^\/api\/books\/([^/]+)$/.exec(path);
+  if (one && method === 'GET') {
+    const b = simBooks.find((x) => x.id === Number(one[1]));
+    return b ? [200, 'OK', { status: 'success', data: b }] : [404, 'Not Found', { status: 'fail', message: `Buku dengan id ${one[1]} tidak ditemukan` }];
+  }
+  return [404, 'Not Found', `Cannot ${method} ${path}`];
+}
+function wireSim() {
+  const go = () => {
+    const [code, name, out] = simCall($('#sm').value, $('#su').value, $('#sb').value);
+    $('#so').innerHTML = `<b></b><div class="code"><pre></pre></div>`;
+    $('#so b').textContent = `${code} ${name}`;
+    $('#so pre').textContent = typeof out === 'string' ? out : JSON.stringify(out, null, 2);
+  };
+  const body = () => { $('#sb').hidden = $('#sm').value !== 'POST'; };
+  $('#sm').onchange = body;
+  $('#sgo').onclick = go;
+  document.querySelectorAll('.sim [data-m]').forEach((b) => { b.onclick = () => { $('#sm').value = b.dataset.m; $('#su').value = b.dataset.u; body(); go(); }; });
+  body(); go();
+}
+
+flags();
+addEventListener('hashchange', show);
+show();
+}
+</script>
+</body>
+</html>

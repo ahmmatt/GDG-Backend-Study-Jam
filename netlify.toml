@@ -1,0 +1,3 @@
+# Netlify hanya menampilkan isi folder website
+[build]
+  publish = "website"

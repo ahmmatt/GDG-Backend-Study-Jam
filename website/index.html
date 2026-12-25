@@ -1180,7 +1180,8 @@ ${ok('<p>Satu pengguna muncul di tab Users, lengkap dengan <strong>User UID</str
 ${term({ UID: 'Nomor unik milik setiap pengguna, dibuat otomatis oleh Firebase.' })}`,
       mentor: '<p>Tutorial lama menulis menu "Build". Sekarang letaknya di Security.</p>' },
     { t: 'Ambil dua kunci', min: 7, lead: 'Satu untuk login di Postman, satu untuk server.',
-      body: `<h3>Web API Key, untuk Postman</h3>${check('p2key1', ['Klik ikon gerigi, pilih <strong>Project settings</strong>', 'Di tab <strong>General</strong>, salin <strong>Web API Key</strong>', 'Simpan sementara di catatan'])}
+      body: `<h3>Web API Key, untuk Postman</h3>
+<p>Web API Key adalah nilai <code>apiKey</code> pada konfigurasi aplikasi web. Nilainya dimulai dengan <code>AIza</code>.</p>${check('p2key1', ['Klik ikon gerigi, pilih <strong>Project settings</strong>', 'Di bagian <strong>Your apps</strong>, pilih aplikasi web kamu, lalu pilih <strong>Config</strong> di <strong>SDK setup and configuration</strong>', 'Salin nilai <strong>apiKey</strong>, lalu simpan sementara di catatan'])}
 <p>Kalau kuncinya belum ada, pastikan Authentication sudah dinyalakan, lalu muat ulang halaman.</p>
 <h3>Service account key, untuk server</h3>${check('p2key2', ['Pindah ke tab <strong>Service accounts</strong>', 'Klik <strong>Generate new private key</strong>, lalu <strong>Generate key</strong>', 'Pindahkan file yang terunduh ke folder <code>bookshelf-api</code>, sejajar dengan <code>package.json</code>', 'Ganti namanya menjadi <code>serviceAccountKey.json</code>'])}
 ${shot('p2-service-account', 'Tab Service accounts dan tombol Generate new private key.')}
